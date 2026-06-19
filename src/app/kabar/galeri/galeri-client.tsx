@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Image from "next/image";
 import type { GalleryYear } from "../../../types/gallery";
 
 interface Props {
@@ -49,7 +48,7 @@ export default function GaleriClient({ galleries }: Props) {
 
     return (
         <div>
-            <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="mb-16 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <h2 className="text-2xl font-bold text-[var(--foreground)] md:text-3xl">
                     Galeri
                 </h2>
@@ -78,21 +77,29 @@ export default function GaleriClient({ galleries }: Props) {
             ) : (
                 <>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                        {visiblePhotos.map((photo) => (
-                            <div key={photo.id} className="relative aspect-square rounded-lg overflow-hidden bg-slate-100 shadow-sm group">
-                                <Image
-                                    src={photo.imageUrl}
-                                    alt={photo.name}
-                                    fill
-                                    className="object-cover transition-transform duration-300 group-hover:scale-110"
-                                    sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-                                    unoptimized={true}
-                                />
-                                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
-                                    <p className="text-white text-xs font-medium text-center truncate w-full">{photo.name}</p>
+                        {visiblePhotos.map((photo) => {
+                            // Convert uc?export=view&id=XYZ to thumbnail?id=XYZ&sz=w800 to prevent Google Drive hotlink blocking
+                            let imageUrl = photo.imageUrl;
+                            if (imageUrl.includes("drive.google.com/uc")) {
+                                const urlObj = new URL(imageUrl);
+                                const id = urlObj.searchParams.get("id");
+                                if (id) {
+                                    imageUrl = `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+                                }
+                            }
+
+                            return (
+                                <div key={photo.id} className="relative aspect-square rounded-lg overflow-hidden bg-slate-100 shadow-sm group">
+                                    <img
+                                        src={imageUrl}
+                                        alt={photo.name}
+                                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                                        loading="lazy"
+                                    />
+
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
 
                     {hasMore && (

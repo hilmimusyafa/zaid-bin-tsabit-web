@@ -11,4 +11,8 @@ const nextConfig: NextConfig = {
   },
 };
 
+module.exports = {
+  allowedDevOrigins: ['heterophoric-meanderingly-clarisa.ngrok-free.dev'],
+}
+
 export default nextConfig;
