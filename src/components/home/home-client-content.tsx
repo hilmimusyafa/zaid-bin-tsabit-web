@@ -34,13 +34,13 @@ const features = [
 const programs = [
   {
     title: "Kelompok Bermain (Kober)",
-    description: "Program awal yang hangat untuk mengenalkan rutinitas belajar, sosial, dan kemandirian.",
+    description: "Program untuk anak usia sekitar 3-4 tahun yang mengembangkan kemandirian, sosial, bahasa, dan motorik melalui bermain.",
     image: "/modules/programs/kober.jpg",
     link: "/program/kober",
   },
   {
     title: "Taman Kanak-Kanak Islam Terpadu (TKIT)",
-    description: "Program TK terpadu untuk kesiapan belajar, karakter Islami, dan pengembangan potensi anak.",
+    description: "Program Kelompok A dan B untuk anak usia 4-6 tahun dengan pembelajaran Islami, sentra, literasi, numerasi, sains, dan seni.",
     image: "/modules/programs/tkit.jpg",
     link: "/program/tkit",
   },
@@ -136,14 +136,18 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
               Yayasan Pendidikan & Sosial Zaid Bin Tsabit Bandung
             </h1>    
             <p className="text-base leading-relaxed text-gray-700 md:text-lg lg:max-w-md xl:max-w-xl">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque
-              sollicitudin convallis tellus, non tempor nulla imperdiet a.
+              Membentuk generasi Qur&apos;ani yang sehat jasmani dan rohani,
+              kreatif, mandiri, tangguh, berkarakter, dan berakhlakul karimah
+              melalui pembelajaran yang menyenangkan dan bermakna.
             </p>
-              <div className="mt-2 lg:mt-4">
-                <button className="px-8 py-3 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors">
-                  Selengkapnya
-                </button>
-              </div>               
+            <div className="mt-2 lg:mt-4">
+              <Link
+                href="/tentang-kami/yayasan"
+                className="inline-block rounded-full bg-[#FACC15] px-8 py-3 font-bold text-[#0c2b5e] transition-colors hover:bg-yellow-500"
+              >
+                Selengkapnya
+              </Link>
+            </div>
             </div>
             <div className="w-full lg:w-[45%] xl:w-[50%] 2xl:w-[55%] flex mt-8 lg:mt-0">
               <img 
@@ -167,7 +171,7 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
           <div className="flex flex-col justify-center p-8 md:p-12 lg:p-16">
             <h2 className="text-3xl font-bold text-[var(--foreground)] md:text-4xl">Tentang Kami</h2>
             <p className="mt-6 text-sm text-justify leading-7 text-slate-700 md:text-base">
-              Didirikan pada tahun 2006 oleh Ustazah Yanti Kusmiati, Yayasan Zaid bin Tsabit merupakan lembaga Pendidikan Anak Usia Dini yang menyediakan layanan KOBER dan TK IT bernilai Islami. Yayasan ini menerapkan kurikulum berbasis nilai-nilai keislaman serta pembelajaran holistik untuk mendukung perkembangan anak secara optimal.
+              KOBER & TK IT Zaid Bin Tsabit merupakan lembaga Pendidikan Anak Usia Dini berbasis Islam terpadu yang berdiri sejak 2006. Sekolah menyelenggarakan program KOBER, TK Kelompok A, dan TK Kelompok B melalui pembelajaran yang menyenangkan, kontekstual, serta berlandaskan nilai-nilai Islam.
             </p>
             <Link 
               href="/tentang-kami" 
@@ -241,7 +245,7 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
           Jelajahi Zaid Bin Tsabit
         </h2>
         <p className="mt-5 text-sm leading-7 text-slate-700 md:text-base">
-          Didirikan pada tahun 2006 oleh Ustazah Yanti Kusmiati, S.Pd.AUD, M.Pd, Yayasan Zaid Bin Tsabit hadir sebagai bentuk kepedulian terhadap pentingnya pendidikan anak usia dini yang berlandaskan nilai-nilai Islam.
+          Setiap pengalaman belajar dirancang untuk mendukung tumbuh kembang anak secara holistik melalui pembiasaan Islami, kegiatan sentra, eksplorasi, seni, budaya Sunda, dan kolaborasi bersama keluarga.
         </p>
       </div>
 

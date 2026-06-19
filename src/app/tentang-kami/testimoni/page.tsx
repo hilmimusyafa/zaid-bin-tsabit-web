@@ -5,8 +5,26 @@ import SubNavbar from "../../../components/subnavbar/subnavbar";
 export const metadata: Metadata = {
     title: "Testimoni | TK & Kober Zaid Bin Tsabit Bandung",
     description:
-        "Informasi program pendidikan anak usia dini berbasis Islam di TK & Kober Zaid Bin Tsabit Bandung.",
+        "Pengalaman keluarga dan kemitraan orang tua bersama KOBER & TK IT Zaid Bin Tsabit Bandung.",
 };
+
+const partnershipPoints = [
+    {
+        title: "Komunikasi Perkembangan",
+        description:
+            "Sekolah dan keluarga membangun komunikasi mengenai proses belajar, pembiasaan, dan perkembangan anak.",
+    },
+    {
+        title: "Parenting & Family Gathering",
+        description:
+            "Kegiatan bersama membantu menyelaraskan pendampingan anak di sekolah dan di rumah.",
+    },
+    {
+        title: "Keterlibatan Orang Tua",
+        description:
+            "Orang tua dapat berpartisipasi melalui guest teacher dan beragam kegiatan kolaboratif sekolah.",
+    },
+];
 
 function SectionContainer({
     children,
@@ -21,14 +39,6 @@ function SectionContainer({
         <section id={id} className={`px-6 md:px-16 lg:px-24 xl:px-36 ${className}`}>
             <div>{children}</div>
         </section>
-    );
-}
-
-function BodyText({ children }: Readonly<{ children: ReactNode }>) {
-    return (
-        <p className="text-justify text-sm leading-7 text-slate-950 md:text-[15px]">
-            {children}
-        </p>
     );
 }
 
@@ -48,11 +58,41 @@ export default function TestimoniPage() {
             
             <SectionContainer
                 id="testimoni"
-                className="bg-[var(--background)] pb-28 pt-14 md:pb-40 md:pt-16 lg:pb-48"
+                className="bg-[var(--background)] pb-24 pt-14 md:pb-32 md:pt-16"
             >
                 <h2 className="text-2xl font-bold text-[var(--foreground)] md:text-3xl">
                     Testimoni
                 </h2>
+                <div className="mt-8 max-w-4xl rounded-2xl bg-[var(--foreground)] p-8 text-white md:p-10">
+                    <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
+                        Suara Keluarga Sekolah
+                    </p>
+                    <p className="mt-5 text-justify text-sm leading-7 text-white/85 md:text-[15px]">
+                        Testimoni orang tua menjadi bagian penting dari
+                        perjalanan KOBER & TK IT Zaid Bin Tsabit. Pengalaman,
+                        masukan, dan cerita perkembangan anak membantu sekolah
+                        terus memperkuat pembelajaran yang aman, menyenangkan,
+                        Islami, serta sesuai dengan kebutuhan tumbuh kembang
+                        setiap anak.
+                    </p>
+                </div>
+
+                <div className="mt-12 grid gap-5 md:grid-cols-3">
+                    {partnershipPoints.map((point) => (
+                        <article
+                            key={point.title}
+                            className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+                        >
+                            <h3 className="text-lg font-bold text-[var(--foreground)]">
+                                {point.title}
+                            </h3>
+                            <p className="mt-3 text-sm leading-6 text-slate-600">
+                                {point.description}
+                            </p>
+                        </article>
+                    ))}
+                </div>
+
             </SectionContainer>
         </section>
     );
