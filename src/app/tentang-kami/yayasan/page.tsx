@@ -5,7 +5,7 @@ import SubNavbar from "../../../components/subnavbar/subnavbar";
 export const metadata: Metadata = {
   title: "Tentang Kami | TK & Kober Zaid Bin Tsabit Bandung",
   description:
-    "Profil Yayasan Pendidikan dan Sosial Zaid Bin Tsabit Bandung, sejarah, dan legalitas lembaga pendidikan anak usia dini berbasis Islam.",
+    "Profil, sejarah, dan legalitas KOBER & TK IT Zaid Bin Tsabit, lembaga pendidikan anak usia dini berbasis Islam terpadu di Bojongsoang, Kabupaten Bandung.",
 };
 
 const legalities = [
@@ -62,23 +62,20 @@ export default function TentangKamiPage() {
         </h2>
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
           <BodyText>
-            Yayasan Pendidikan dan Sosial Zaid Bin Tsabit merupakan lembaga
-            pendidikan anak usia dini berbasis Islam yang berfokus pada
-            pembentukan generasi Qur&apos;ani sejak dini. Berdiri sejak tahun
-            2006, yayasan ini menyediakan layanan pendidikan berupa Daycare,
-            Kelompok Bermain (KOBER), dan Taman Kanak-Kanak Islam Terpadu (TK
-            IT) yang mengintegrasikan pendidikan agama Islam, pengembangan
-            karakter, serta stimulasi tumbuh kembang anak secara holistik.
+            KOBER & TK IT Zaid Bin Tsabit merupakan lembaga Pendidikan Anak
+            Usia Dini berbasis Islam terpadu yang berlokasi di Komplek Griya
+            Bandung Asri 2 Blok D3 No. 14, Desa Cipagalo, Kecamatan
+            Bojongsoang, Kabupaten Bandung. Layanan pendidikan tersedia untuk
+            program KOBER, TK Kelompok A, dan TK Kelompok B.
           </BodyText>
 
           <BodyText>
-            Dalam proses pembelajarannya, Yayasan Zaid Bin Tsabit
-            mengedepankan pendekatan pendidikan yang menyenangkan, bermakna,
-            dan sesuai dengan tahap perkembangan anak. Kurikulum yang
-            diterapkan memadukan Kurikulum Merdeka berbasis Project Based
-            Learning (PBL) dengan Kurikulum Khas Zaid yang menanamkan nilai
-            keislaman melalui tahsin, tahfidz, akhlak, fiqih, doa harian, serta
-            pembiasaan ibadah sejak dini.
+            Sebagai sekolah Islam terpadu, KOBER & TK IT Zaid Bin Tsabit
+            menghadirkan pembelajaran yang berkualitas, menyenangkan,
+            kontekstual, dan berlandaskan nilai-nilai Islam. Proses belajar
+            dirancang untuk membentuk generasi Qur&apos;ani yang sehat jasmani
+            dan rohani, kreatif, mandiri, tangguh, berkarakter, serta
+            berakhlakul karimah.
           </BodyText>
         </div>
       </SectionContainer>
@@ -89,11 +86,11 @@ export default function TentangKamiPage() {
         <div className="absolute inset-x-0 bottom-0 h-16 bg-[var(--accent)] md:h-20" />
         <div className="relative mx-auto grid items-start gap-10 py-12 md:grid-cols-[1fr_1.05fr] md:gap-16 md:py-14">
           <p className="max-w-2xl text-justify text-sm leading-7 text-white md:text-[15px]">
-            Didukung oleh tenaga pendidik profesional berlatar belakang
-            Pendidikan Anak Usia Dini (PAUD) dan Pendidikan Agama Islam (PAI),
-            Yayasan Zaid Bin Tsabit terus berkomitmen menghadirkan lingkungan
-            belajar yang aman, nyaman, kreatif, dan Islami untuk mendukung
-            perkembangan anak secara optimal.
+            Kurikulum mengacu pada semangat Merdeka Belajar dan pendekatan
+            pembelajaran mendalam melalui pengalaman yang joyful, mindful, dan
+            meaningful. Anak belajar melalui bermain, eksplorasi, proyek
+            sederhana, pembiasaan ibadah, penguatan karakter Islami, serta
+            pengenalan budaya lokal Sunda dan lingkungan sekitar.
           </p>
 
           <div
@@ -109,22 +106,21 @@ export default function TentangKamiPage() {
         </h2>
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
           <BodyText>
-            Yayasan Pendidikan dan Sosial Zaid Bin Tsabit didirikan pada tahun
-            2006 oleh Ummi Yanti Kusmiran, S.Pd. AUD., M.Pd. Berawal dari
-            kepedulian terhadap pentingnya pendidikan Islam sejak usia dini,
-            yayasan ini hadir sebagai wadah pendidikan yang tidak hanya
-            berorientasi pada kemampuan akademik anak, tetapi juga pembentukan
-            karakter, akhlak, dan kecintaan terhadap Al-Qur&apos;an.
+            Berawal dari semangat menghadirkan pendidikan Islam yang
+            berkualitas sejak usia dini, KOBER & TK IT Zaid Bin Tsabit
+            didirikan pada tahun 2006 di bawah naungan Yayasan Pendidikan dan
+            Sosial Zaid Bin Tsabit. Sekolah hadir sebagai ruang tumbuh yang
+            aman, hangat, dan bermakna bagi anak-anak pada masa emas
+            perkembangannya.
           </BodyText>
 
           <BodyText>
-            Seiring berjalannya waktu, antusiasme masyarakat terhadap
-            keberadaan Yayasan Zaid Bin Tsabit terus meningkat. Hal ini
-            terlihat dari tingginya partisipasi orang tua yang mempercayakan
-            pendidikan putra-putrinya kepada yayasan setiap tahunnya. Dengan
-            pendekatan pembelajaran yang menyenangkan dan berbasis nilai
-            Islami, Zaid Bin Tsabit berhasil menjadi salah satu lembaga PAUD
-            yang berkembang dan dipercaya masyarakat.
+            Sejak awal berdiri, sekolah tidak hanya mengenalkan pendidikan
+            akademik dasar, tetapi juga menanamkan nilai Islam, pembentukan
+            karakter, kecintaan kepada Al-Qur&apos;an, dan kebiasaan baik.
+            Jumlah peserta didik berkembang dari sekitar 60 anak pada tahun
+            pertama hingga lebih dari 160 anak pada periode 2023-2025 sebagai
+            bentuk kepercayaan masyarakat.
           </BodyText>
         </div>
       </SectionContainer>
@@ -137,13 +133,12 @@ export default function TentangKamiPage() {
           />
           <div className="bg-white p-8 md:p-10 lg:p-12">
             <BodyText>
-              Dalam perjalanannya, yayasan terus melakukan pengembangan baik
-              dari sisi kurikulum, fasilitas, maupun kualitas tenaga pendidik.
-              Berbagai kegiatan unggulan seperti One Day One Ayat, Project
-              Based Learning, outing class, cooking day, market day, hingga
-              beragam ekstrakurikuler menjadi bagian dari proses pembentukan
-              generasi yang kreatif, religius, aktif, tangguh, inovatif, dan
-              fokus sesuai dengan nilai KREATIF yang diusung yayasan.
+              Sekolah terus memperkuat kualitas layanan melalui pengembangan
+              Kurikulum Satuan Pendidikan, pembelajaran berbasis sentra,
+              penguatan tahsin dan tahfizh, budaya lokal Sunda, serta
+              kolaborasi aktif bersama orang tua dan masyarakat. Akreditasi A
+              menjadi salah satu bentuk pengakuan terhadap mutu layanan
+              pendidikan yang diberikan.
             </BodyText>
           </div>
         </div>
