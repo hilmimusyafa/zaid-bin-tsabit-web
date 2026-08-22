@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import Image from "next/image";
 import SubNavbar from "../../../components/subnavbar/subnavbar";
+import { PageHero, PageSection } from "../../../components/layout/page-layout";
+import { SectionTitle } from "../../../components/section-title/section-title";
+import { BodyText } from "../../../components/static-default/bodytext";
+import GradientBanner from "../../../components/layout/gradient-banner";
 
 export const metadata: Metadata = {
-    title: "Tenaga Pengajar | TK & Kober Zaid Bin Tsabit Bandung",
-    description:
-        "Tenaga pendidik dan pendamping KOBER & TK IT Zaid Bin Tsabit yang mendukung pembelajaran Islami dan tumbuh kembang anak.",
+    title: "Guru & Staff | KOBER & TK IT Zaid bin Tsabit",
+    description: "Guru dan staff KOBER & TK IT Zaid bin Tsabit.",
 };
 
 const educatorRoles = [
@@ -31,83 +34,96 @@ const educatorRoles = [
     },
 ];
 
-function SectionContainer({
-    children,
-    className = "",
-    id,
-}: Readonly<{
-    children: ReactNode;
-    className?: string;
-    id?: string;
-}>) {
-    return (
-        <section id={id} className={`px-6 md:px-16 lg:px-24 xl:px-36 ${className}`}>
-            <div>{children}</div>
-        </section>
-    );
-}
-
-export default function TenagaPengajarPage() {
+export default function GuruStaffPage() {
     return (
         <section className="w-full overflow-hidden bg-[var(--background)] font-sans">
-            <div className="relative flex min-h-[230px] items-end bg-neutral-300 px-6 pb-9 md:min-h-[270px] md:px-16 md:pb-11 lg:px-24 xl:px-36">
-                <div className="absolute inset-0 bg-gradient-to-b from-neutral-200 via-neutral-400 to-black/85" />
-                <div className="relative z-10 mx-auto w-full">
-                    <h1 className="text-3xl font-bold text-white md:text-4xl">
-                        Tentang Kami
-                    </h1>
-                </div>
-            </div>
+            <PageHero title="Tentang Kami" image="/modules/raw/zaid.webp" />
 
             <SubNavbar section="tentang-kami" ariaLabel="Navigasi Tentang Kami" />
-            
-            <SectionContainer
-                id="tenaga-pengajar"
-                className="bg-[var(--background)] pb-24 pt-14 md:pb-32 md:pt-16"
-            >
-                <h2 className="text-2xl font-bold text-[var(--foreground)] md:text-3xl">
-                    Tenaga Pengajar
-                </h2>
-                <p className="mt-6 max-w-4xl text-justify text-sm leading-7 text-slate-700 md:text-[15px]">
-                    Tenaga pendidik dan pendamping KOBER & TK IT Zaid Bin
-                    Tsabit berkomitmen menghadirkan ruang tumbuh yang aman,
-                    hangat, Islami, dan bermakna. Setiap anak didampingi sesuai
-                    kebutuhan perkembangannya melalui pembelajaran yang
-                    berpusat pada anak, berbasis bermain, dan menguatkan
-                    karakter Qur&apos;ani.
-                </p>
 
-                <div className="mt-10 grid gap-5 md:grid-cols-2">
-                    {educatorRoles.map((role) => (
+            <PageSection
+                id="guru-staff"
+                className="bg-white"
+                spacing="editorial"
+            >
+                <SectionTitle>Guru & Staff</SectionTitle>
+
+                <div className="mt-10 grid items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
+                    <div className="space-y-4">
+                        <BodyText>
+                            Tenaga pendidik dan pendamping KOBER &amp; TK IT Zaid Bin
+                            Tsabit berkomitmen menghadirkan ruang tumbuh yang aman,
+                            hangat, Islami, dan bermakna bagi setiap anak. Kami percaya
+                            bahwa setiap anak memiliki keunikan dan potensi emas yang
+                            perlu dipupuk dengan penuh kasih sayang, kesabaran, serta
+                            keteladanan.
+                        </BodyText>
+                        <BodyText>
+                            Melalui pendekatan pembelajaran yang berpusat pada anak dan
+                            berbasis bermain (play-based learning), para pendidik kami siap
+                            mendampingi tumbuh kembang anak secara holistik—mencakup aspek
+                            spiritual, kognitif, sosial-emosional, dan fisik-motorik—guna
+                            membentuk fondasi karakter Qur&apos;ani yang kuat sejak usia
+                            dini.
+                        </BodyText>
+                    </div>
+
+                    <div className="relative min-h-[300px] overflow-hidden rounded-2xl bg-slate-200 shadow-lg sm:min-h-[390px]">
+                        <Image
+                            src="/modules/raw/teacher.webp"
+                            alt="Guru mendampingi kegiatan belajar"
+                            fill
+                            sizes="(min-width: 1024px) 54vw, 100vw"
+                            className="object-cover"
+                        />
+                    </div>
+                </div>
+            </PageSection>
+
+            <PageSection className="bg-[var(--foreground)]" spacing="editorial">
+                <div className="grid gap-5 md:grid-cols-2">
+                    {educatorRoles.map((role, index) => (
                         <article
                             key={role.title}
-                            className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+                            className="rounded-2xl bg-white p-7 shadow-sm"
                         >
-                            <h3 className="text-lg font-bold text-[var(--foreground)]">
-                                {role.title}
-                            </h3>
-                            <p className="mt-3 text-sm leading-6 text-slate-600">
-                                {role.description}
-                            </p>
+                            <div className="flex items-start gap-4">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--foreground)]">
+                                    {String(index + 1).padStart(2, "0")}
+                                </span>
+                                <div>
+                                    <h3 className="text-lg font-bold text-[var(--foreground)]">
+                                        {role.title}
+                                    </h3>
+                                    <p className="mt-3 text-sm leading-6 text-slate-600">
+                                        {role.description}
+                                    </p>
+                                </div>
+                            </div>
                         </article>
                     ))}
                 </div>
+            </PageSection>
 
-                <div className="mt-16 rounded-2xl bg-[var(--foreground)] p-8 text-white md:p-10">
-                    <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-                        Apresiasi Pendidik
-                    </p>
-                    <h3 className="mt-4 text-xl font-bold md:text-2xl">
-                        Bertumbuh bersama kualitas pendidikan
-                    </h3>
-                    <p className="mt-4 max-w-3xl text-sm leading-7 text-white/80 md:text-[15px]">
-                        Komitmen pengembangan mutu sekolah turut mendapat
-                        apresiasi melalui penghargaan Guru Berprestasi tingkat
-                        Kabupaten Bandung pada 2019 dan Kepala Sekolah
-                        Berprestasi tingkat Kabupaten Bandung pada 2020.
-                    </p>
-                </div>
-            </SectionContainer>
+            <GradientBanner
+                imageSrc="/modules/raw/trophy.webp"
+                imageAlt="Koleksi prestasi sekolah"
+                showBottomSpace
+            >
+                <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
+                    Apresiasi Pendidik
+                </p>
+                <h3 className="mt-4 text-xl font-bold md:text-2xl">
+                    Bertumbuh bersama kualitas pendidikan
+                </h3>
+                <p className="mt-4 text-sm leading-7 text-white/80 md:text-[15px]">
+                    Komitmen pengembangan mutu sekolah turut mendapat
+                    apresiasi melalui penghargaan Guru Berprestasi
+                    tingkat Kabupaten Bandung pada 2019 dan Kepala
+                    Sekolah Berprestasi tingkat Kabupaten Bandung
+                    pada 2020.
+                </p>
+            </GradientBanner>
         </section>
     );
 }

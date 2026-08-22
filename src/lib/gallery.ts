@@ -2,10 +2,10 @@ import { getGaleriSettings } from "../actions/settings";
 import { GalleryResponse, GalleryYear } from "../types/gallery";
 
 export async function getGallery(): Promise<GalleryYear[]> {
-  const API_URL = await getGaleriSettings();
+  const { scriptGallery: API_URL } = await getGaleriSettings();
 
   if (!API_URL) {
-    console.warn("GDRIVE_GALLERY API URL is not set in settings.");
+    console.warn("SCRIPT_GALLERY API URL is not set in settings.");
     return [];
   }
 

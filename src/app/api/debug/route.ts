@@ -6,11 +6,17 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
     try {
-        const rows = await sql`SELECT code, link FROM settings WHERE code = 'GDRIVE_GALLERY'`;
+        const rows = await sql`
+            SELECT code, link
+            FROM settings
+            WHERE code IN ('GDRIVE_LINK', 'SCRIPT_GALLERY')
+        `;
         
         let url = '';
-        if (rows.length > 0) {
-            url = rows[0].link as string;
+        for (const row of rows) {
+            if (row.code === 'SCRIPT_GALLERY') {
+                url = row.link as string;
+            }
         }
 
         let fetchResult = null;
@@ -29,11 +35,11 @@ export async function GET() {
                 const text = await res.text();
                 try {
                     finalData = JSON.parse(text);
-                } catch (e) {
+                } catch {
                     finalData = text;
                 }
-            } catch (err: any) {
-                fetchError = err.message;
+            } catch (error) {
+                fetchError = error instanceof Error ? error.message : 'Unknown error';
             }
         }
 
@@ -47,7 +53,8 @@ export async function GET() {
             finalData,
             galleryOutput
         });
-    } catch (e: any) {
-        return NextResponse.json({ error: e.message }, { status: 500 });
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        return NextResponse.json({ error: message }, { status: 500 });
     }
 }

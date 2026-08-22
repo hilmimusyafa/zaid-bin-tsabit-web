@@ -1,13 +1,5 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { useEffect } from 'react';
-
-const ForceRedirect = () => {
-  useEffect(() => {
-    window.location.replace("/tentang-kami/yayasan");
-  }, []);
-
-  return null; 
-};
-
-export default ForceRedirect;
+export default function TentangKamiPage() {
+    redirect("/tentang-kami/yayasan");
+}

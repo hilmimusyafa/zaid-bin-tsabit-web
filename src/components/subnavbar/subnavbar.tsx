@@ -9,21 +9,31 @@ export interface SubNavTab {
   href: string;
 }
 
-export type SubNavbarSection = "tentang-kami" | "program" | "kabar" | "admin";
+export type SubNavbarSection =
+  | "tentang-kami"
+  | "program"
+  | "jelajahi-kami"
+  | "kabar"
+  | "admin";
 
 const subNavbarTabs: Record<SubNavbarSection, SubNavTab[]> = {
   "tentang-kami": [
-    { label: "Yayasan", href: "/tentang-kami/yayasan" },
-    { label: "Visi & Misi", href: "/tentang-kami/visi-misi" },
-    { label: "Tenaga Pengajar", href: "/tentang-kami/tenaga-pengajar" },
-    { label: "Fasilitas", href: "/tentang-kami/fasilitas" },
-    { label: "Kehidupan Islami", href: "/tentang-kami/kehidupan-islami" },
-    { label: "Kehidupan Sekolah", href: "/tentang-kami/kehidupan-sekolah" },
+    { label: "Deskripsi & Sejarah", href: "/tentang-kami/yayasan" },
+    { label: "Visi, Misi & Core Values", href: "/tentang-kami/visi-misi" },
+    { label: "Alumni & Sebaran", href: "/tentang-kami/alumni-sebaran" },
+    { label: "Success Story", href: "/tentang-kami/success-story" },
+    { label: "Guru & Staff", href: "/tentang-kami/tenaga-pengajar" },
     { label: "Testimoni", href: "/tentang-kami/testimoni" },
   ],
   program: [
-    { label: "Kelompok Bermain", href: "/program/kober" },
-    { label: "Taman Kanak-Kanak Islam Terpadu", href: "/program/tkit" },
+    { label: "Kelompok Bermain (KOBER)", href: "/program/kober" },
+    { label: "Taman Kanak-Kanak (TK)", href: "/program/tkit" },
+  ],
+  "jelajahi-kami": [
+    { label: "Kurikulum", href: "/jelajahi-kami/kurikulum" },
+    { label: "Jadwal", href: "/jelajahi-kami/jadwal" },
+    { label: "Ekstrakurikuler", href: "/jelajahi-kami/ekstrakurikuler" },
+    { label: "Fasilitas", href: "/jelajahi-kami/fasilitas" }
   ],
   kabar: [
     { label: "Berita", href: "/kabar/berita" },
@@ -46,6 +56,7 @@ interface SubNavbarProps {
 function getSectionFromPath(pathname: string): SubNavbarSection | undefined {
   if (pathname.startsWith("/tentang-kami")) return "tentang-kami";
   if (pathname.startsWith("/program")) return "program";
+  if (pathname.startsWith("/jelajahi-kami")) return "jelajahi-kami";
   if (pathname.startsWith("/kabar")) return "kabar";
   return undefined;
 }
@@ -62,12 +73,6 @@ export default function SubNavbar({
   const activeSection = section ?? getSectionFromPath(pathname);
   const visibleTabs = tabs ?? (activeSection ? subNavbarTabs[activeSection] : []);
 
-  // Tutup dropdown saat berpindah halaman
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
-
-  // Tutup dropdown saat klik di luar komponen
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (
@@ -95,11 +100,11 @@ export default function SubNavbar({
         borderBottomLeftRadius: isOpen ? 0 : 30,
         borderBottomRightRadius: isOpen ? 0 : 30,
       }}
-      className="relative bg-[var(--foreground)] rounded-t-lg"
+      className="relative bg-[var(--foreground)]"
     >
-      {/* ── MOBILE: Hamburger dropdown (hanya tampil di bawah md) ── */}
-      <div className="lg:hidden px-6 md:px-16 lg:px-24 xl:px-36">
+      <div className="site-container lg:hidden">
         <button
+          type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
           aria-haspopup="listbox"
@@ -110,7 +115,6 @@ export default function SubNavbar({
             {activeTab?.label ?? "Pilih Halaman"}
           </span>
 
-          {/* Ikon hamburger ↔ X via SVG */}
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -123,13 +127,11 @@ export default function SubNavbar({
             aria-hidden="true"
           >
             {isOpen ? (
-              /* X ketika terbuka */
               <>
                 <line x1="6" y1="6" x2="18" y2="18" />
                 <line x1="18" y1="6" x2="6" y2="18" />
               </>
             ) : (
-              /* Hamburger (3 garis) ketika tertutup */
               <>
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="12" x2="21" y2="12" />
@@ -162,7 +164,7 @@ export default function SubNavbar({
                   role="option"
                   aria-selected={isActive}
                   onClick={() => setIsOpen(false)}
-                  className={`flex items-center border-l-[3px] py-6 px-6 md:px-16 lg:px-24 xl:px-36 text-sm font-bold text-white transition-opacity hover:opacity-80 ${
+                  className={`site-container flex items-center border-l-[3px] py-5 text-sm font-bold text-white transition-opacity hover:opacity-80 ${
                     isActive
                       ? "border-[var(--accent)] bg-white/10"
                       : "border-transparent"
@@ -176,8 +178,7 @@ export default function SubNavbar({
         )}
       </div>
 
-      {/* ── DESKTOP: Tab horizontal — hidden di mobile, block di md+ ── */}
-      <div className="hidden lg:block px-16 lg:px-24 xl:px-36">
+      <div className="site-container hidden lg:block">
         <div className="flex gap-8 overflow-x-auto md:gap-14">
           {visibleTabs.map((tab) => {
             const isActive =

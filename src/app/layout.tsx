@@ -25,12 +25,10 @@ export default async function RootLayout({
     const { linkPendaftaran } = await getLinkSettings();
 
     return (
-        <html lang="en">
+        <html lang="id">
             <body className={`${dmSans.variable} ${dmSans.className} min-h-screen antialiased`}>
                 <Navbar linkPendaftaran={linkPendaftaran || '#'} />
-                <main
-                    className="sm:pt-[112px]"
-                >
+                <main className="pt-[104px] sm:pt-[112px]">
                     {children}
                 </main>
                 <Footer />

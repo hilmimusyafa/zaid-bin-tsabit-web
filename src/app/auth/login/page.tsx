@@ -1,23 +1,7 @@
 "use client";
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { loginAction } from "../../../actions/auth";
-
-function SectionContainer({
-    children,
-    className = "",
-    id,
-}: Readonly<{
-    children: ReactNode;
-    className?: string;
-    id?: string;
-}>) {
-    return (
-        <section id={id} className={`px-6 md:px-16 lg:px-24 xl:px-36 py-4 md:py-6 ${className}`}>
-        <div className="mx-auto max-w-lg w-full">{children}</div>
-        </section>
-    );
-}
+import { Button } from "../../../components/button/button";
 
 export default function LoginAdminPage() {
     const [username, setUsername] = useState("");
@@ -45,17 +29,17 @@ export default function LoginAdminPage() {
         if (result && result.error) {
             setError(result.error);
         }
-        } catch (err) {
+        } catch {
         } finally {
         setIsLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[var(--background)] font-sans p-4">
-        <SectionContainer className="w-full">
-            <div className="bg-white rounded-lg shadow-lg p-10 md:p-12">
-            <div className="py-6 text-center mb-8">
+        <section className="bg-slate-50 font-sans">
+          <div className="site-container section-spacing">
+            <div className="mx-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-lg sm:p-10 md:p-12">
+            <div className="mb-8 text-center">
                 <h1 className="text-3xl font-bold text-[#0c2b5e]">Login Admin</h1>
                 <p className="mt-2 text-sm text-slate-600">
                 Silakan login untuk mengakses panel admin.
@@ -72,7 +56,7 @@ export default function LoginAdminPage() {
                     id="username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="w-full mt-2 px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-transparent text-sm text-slate-700 transition-all placeholder:text-slate-400"
+                    className="form-control mt-2"
                     placeholder="Masukkan username"
                     required
                 />
@@ -87,7 +71,7 @@ export default function LoginAdminPage() {
                     id="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full mt-2 px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-transparent text-sm text-slate-700 transition-all placeholder:text-slate-400"
+                    className="form-control mt-2"
                     placeholder="Masukkan password"
                     required
                 />
@@ -99,16 +83,18 @@ export default function LoginAdminPage() {
                 </p>
                 )}
 
-                <button
+                <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full px-8 py-3 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors shadow-md mt-4 disabled:opacity-70 disabled:cursor-not-allowed"
+                fullWidth
+                size="lg"
+                className="mt-4"
                 >
                 {isLoading ? "Memproses..." : "Login"}
-                </button>
+                </Button>
             </form>
             </div>
-        </SectionContainer>
-        </div>
+          </div>
+        </section>
     );
 }

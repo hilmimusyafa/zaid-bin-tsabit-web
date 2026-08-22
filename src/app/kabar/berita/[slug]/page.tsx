@@ -39,15 +39,15 @@ export default async function BeritaDetailPage({ params }: BeritaDetailPageProps
     const contentHtml = markdownToHtml(berita.markdown_content);
     const formattedDate = berita.published_at
         ? new Date(berita.published_at).toLocaleDateString("id-ID", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-          })
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+            })
         : null;
 
     return (
-        <section className="w-full overflow-hidden bg-[var(--background)] font-sans">
+        <section className="internal-page w-full overflow-hidden bg-[var(--background)] font-sans">
             {/* Hero / Cover Image */}
             {berita.cover_image_link ? (
                 <div className="relative w-full h-[300px] md:h-[420px] lg:h-[500px] bg-neutral-200">
@@ -65,8 +65,8 @@ export default async function BeritaDetailPage({ params }: BeritaDetailPageProps
             )}
 
             {/* Content */}
-            <div className="px-6 md:px-16 lg:px-24 xl:px-36">
-                <article className="mx-auto max-w-3xl pb-28 pt-10 md:pb-40 md:pt-14 lg:pb-48">
+            <div className="site-container flex flex-1">
+                <article className="mx-auto w-full max-w-3xl py-16 md:py-20">
                     {/* Back link */}
                     <Link
                         href="/kabar/berita"

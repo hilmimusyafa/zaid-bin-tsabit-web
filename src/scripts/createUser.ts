@@ -2,7 +2,7 @@ import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
 import * as dotenv from 'dotenv';
 
-dotenv.config({ path: '.env' }); 
+dotenv.config({ path: '.env' });
 
 async function createUser(username: string, password: string) {
     if (!process.env.NEONDB_CONNECTION_STRING) {
@@ -12,7 +12,7 @@ async function createUser(username: string, password: string) {
 
     const sql = neon(process.env.NEONDB_CONNECTION_STRING);
     const hashedPassword = await bcrypt.hash(password, 10);
-    
+
     try {
         const result = await sql`
         INSERT INTO users (username, hashed_password)
@@ -22,9 +22,9 @@ async function createUser(username: string, password: string) {
         console.log('✅ User berhasil dibuat:', result[0]);
     } catch (error: any) {
         if (error.message.includes('duplicate key')) {
-        console.error('❌ Gagal: Username sudah digunakan.');
+            console.error('❌ Gagal: Username sudah digunakan.');
         } else {
-        console.error('❌ Error database:', error);
+            console.error('❌ Error database:', error);
         }
     }
 }

@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
     getBeritaAll,
@@ -10,27 +9,13 @@ import {
 } from "../../../actions/berita";
 import { checkSession } from "../../../actions/users";
 import SubNavbar from "../../../components/subnavbar/subnavbar";
+import { Button } from "../../../components/button/button";
+import { PageHero, PageSection } from "../../../components/layout/page-layout";
 import type { BeritaItem } from "../../../types/berita.type";
 
 interface Session {
     userId: number;
     username: string;
-}
-
-function SectionContainer({
-    children,
-    className = "",
-    id,
-}: Readonly<{
-    children: ReactNode;
-    className?: string;
-    id?: string;
-}>) {
-    return (
-        <section id={id} className={`px-5 sm:px-8 md:px-16 lg:px-24 xl:px-32 ${className}`}>
-            <div>{children}</div>
-        </section>
-    );
 }
 
 export default function BeritaAdminPage() {
@@ -130,39 +115,36 @@ export default function BeritaAdminPage() {
         });
     };
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-                <div className="text-[#0c2b5e] font-semibold text-lg">Memuat...</div>
-            </div>
-        );
-    }
-
-    if (!session) return null;
+    if (!loading && !session) return null;
 
     return (
-        <section className="w-full overflow-hidden bg-[var(--background)] font-sans">
-            {/* Header Banner */}
-            <div className="relative flex min-h-[230px] items-end bg-neutral-300 px-6 pb-9 md:min-h-[270px] md:px-16 md:pb-11 lg:px-24 xl:px-32">
-                <div className="absolute inset-0 bg-gradient-to-b from-neutral-200 via-neutral-400 to-black/85" />
-                <div className="relative z-10 mx-auto w-full">
-                    <h1 className="text-3xl font-bold text-white md:text-4xl">Admin Panel</h1>
-                    <span className="text-sm text-white sm:text-base mt-1 block">
-                        Hallo, {session.username}
+        <section className="internal-page w-full overflow-hidden bg-[var(--background)] font-sans">
+            <PageHero
+                title="Admin Panel"
+                image="/modules/raw/facilities.webp"
+                subtitle={
+                    <span className="mt-1 block text-sm text-white sm:text-base">
+                        Hallo, {session?.username || "..."}
                     </span>
-                </div>
-            </div>
+                }
+            />
 
             {/* SubNavbar */}
             <SubNavbar section="admin" ariaLabel="Navigasi Admin" />
 
             {/* Content Section */}
-            <SectionContainer
+            <PageSection
                 id="pengaturan-berita"
-                className="bg-[var(--background)] pb-28 pt-14 sm:pb-36 sm:pt-20 md:pb-48 md:pt-24"
+                className="internal-content-section bg-[var(--background)]"
             >
+                {loading ? (
+                    <div className="rounded-lg bg-white p-8 text-center outline outline-1 outline-gray-300">
+                        <p className="text-sm text-slate-500">Memuat pengaturan...</p>
+                    </div>
+                ) : (
+                <>
                 {/* Header & Action Button */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-16 gap-4">
+                <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 className="text-2xl font-bold text-[var(--foreground)] md:text-3xl">
                             Manajemen Berita
@@ -171,15 +153,16 @@ export default function BeritaAdminPage() {
                             Total: {beritaList.length} berita
                         </p>
                     </div>
-                    <button
+                    <Button
                         onClick={() => {
                             setShowAddModal(true);
                             setError("");
                         }}
-                        className="w-full sm:w-auto px-6 py-2.5 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors shadow-md text-sm"
+                        fullWidth
+                        className="sm:w-fit"
                     >
                         + Tambah Berita
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Grid View News */}
@@ -208,7 +191,7 @@ export default function BeritaAdminPage() {
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                         />
                                     ) : (
-                                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
+                                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--foreground)]/5 to-slate-200">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-12 w-12 text-slate-300">
                                                 <path fillRule="evenodd" d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z" clipRule="evenodd" />
                                             </svg>
@@ -250,28 +233,34 @@ export default function BeritaAdminPage() {
 
                                     {/* Action Buttons */}
                                     <div className="flex items-center gap-2 mt-4 pt-4">
-                                        <button
+                                        <Button
                                             onClick={() => {
                                                 setShowEditModal(berita);
                                                 setError("");
                                             }}
-                                            className="w-full sm:w-auto px-6 py-2.5 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors shadow-md text-sm"
+                                            variant="outline"
+                                            fullWidth
+                                            className="sm:w-fit"
                                         >
                                             Edit
-                                        </button>
-                                        <button
+                                        </Button>
+                                        <Button
                                             onClick={() => handleDelete(berita.id)}
-                                            className="w-full sm:w-auto px-6 py-2.5 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors shadow-md text-sm"
+                                            variant="danger"
+                                            fullWidth
+                                            className="sm:w-fit"
                                         >
                                             Hapus
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
                             </article>
                         ))}
                     </div>
                 )}
-            </SectionContainer>
+                </>
+                )}
+            </PageSection>
 
             {/* Modal Tambah Berita */}
             {showAddModal && (
@@ -333,23 +322,26 @@ export default function BeritaAdminPage() {
                                 <p className="text-red-500 text-sm text-center font-medium">{error}</p>
                             )}
                             <div className="flex flex-col-reverse sm:flex-row gap-4 mt-6">
-                                <button
+                                <Button
                                     type="button"
                                     onClick={() => {
                                         setShowAddModal(false);
                                         setError("");
                                     }}
-                                    className="w-full sm:flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-full hover:bg-gray-50 transition-colors"
+                                    variant="outline"
+                                    fullWidth
+                                    className="sm:flex-1"
                                 >
                                     Batal
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="w-full sm:flex-1 px-4 py-3 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors disabled:opacity-50"
+                                    fullWidth
+                                    className="sm:flex-1"
                                 >
                                     {isSubmitting ? "Menyimpan..." : "Simpan"}
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>
@@ -419,23 +411,26 @@ export default function BeritaAdminPage() {
                                 <p className="text-red-500 text-sm text-center font-medium">{error}</p>
                             )}
                             <div className="flex flex-col-reverse sm:flex-row gap-4 mt-6">
-                                <button
+                                <Button
                                     type="button"
                                     onClick={() => {
                                         setShowEditModal(null);
                                         setError("");
                                     }}
-                                    className="w-full sm:flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-full hover:bg-gray-50 transition-colors"
+                                    variant="outline"
+                                    fullWidth
+                                    className="sm:flex-1"
                                 >
                                     Batal
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="w-full sm:flex-1 px-4 py-3 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors disabled:opacity-50"
+                                    fullWidth
+                                    className="sm:flex-1"
                                 >
                                     {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>

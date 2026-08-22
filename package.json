@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "db:seed": "tsx src/scripts/seedSettings.ts",
+    "prebuild": "pnpm db:seed",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

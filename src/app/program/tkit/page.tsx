@@ -1,12 +1,76 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import Image from "next/image";
 import SubNavbar from "../../../components/subnavbar/subnavbar";
+import { PageHero, PageSection } from "../../../components/layout/page-layout";
+import { SectionTitle } from "../../../components/section-title/section-title";
+import DotList from "../../../components/list/dot-list";
+import DetailTable from "../../../components/list/detail-table";
+import FeatureCard from "../../../components/cards/feature-card";
+import FeatureGrid from "../../../components/cards/feature-grid";
+import ScheduleCard from "../../../components/cards/schedule-card";
+import GradientBanner from "../../../components/layout/gradient-banner";
 
 export const metadata: Metadata = {
-    title: "Program TK IT | TK & Kober Zaid Bin Tsabit Bandung",
+    title: "Program TK | KOBER & TK IT Zaid bin Tsabit",
     description:
-        "Program TK IT Zaid Bin Tsabit untuk anak usia 4-6 tahun melalui Kurikulum Merdeka, pembelajaran sentra, tahsin, tahfizh, literasi, numerasi, sains, seni, dan budaya.",
+        "Deskripsi, kurikulum, program unggulan, kegiatan, capaian, fasilitas, dan syarat pendaftaran TK IT Zaid bin Tsabit.",
 };
+
+const featuredPrograms = [
+    {
+        title: "One Day One Ayat",
+        description:
+            "Pembiasaan hafalan Al-Qur’an secara bertahap untuk menumbuhkan kecintaan kepada Al-Qur’an.",
+        image: "/modules/raw/teach.webp",
+    },
+    {
+        title: "Tahsin dan Tahfizh",
+        description:
+            "Penguatan bacaan dan hafalan Al-Qur’an sesuai tahap perkembangan anak.",
+        image: "/modules/raw/learning.webp",
+    },
+    {
+        title: "Pembelajaran Sentra",
+        description:
+            "Sentra Agama, Sentra Persiapan, Sentra Bahan Alam & Sains, Sentra Seni & Motorik, Sentra Bermain Peran, dan Sentra Balok.",
+        image: "/modules/raw/tkit.webp",
+    },
+    {
+        title: "Budaya Sunda",
+        description:
+            "Pengenalan angklung, permainan tradisional, membatik, makanan khas Sunda, dan kegiatan budaya.",
+        image: "/modules/raw/music.webp",
+    },
+    {
+        title: "Outing Class",
+        description:
+            "Anak belajar langsung melalui pengalaman di luar kelas, seperti mengenal Kota Bandung, budaya, alam, dan lingkungan.",
+        image: "/modules/raw/swim.webp",
+    },
+    {
+        title: "Pekan Sains",
+        description:
+            "Eksplorasi percobaan sederhana untuk menumbuhkan rasa ingin tahu.",
+        image: "/modules/raw/science.webp",
+    },
+    {
+        title: "Program Kemandirian & Karakter",
+        description:
+            "Pembiasaan sopan santun, tanggung jawab, kerja sama, peduli, dan percaya diri.",
+        image: "/modules/raw/computer.webp",
+    },
+    {
+        title: "Ekstrakurikuler",
+        description: "Angklung, futsal, drumband, dan tari tradisional.",
+        image: "/modules/raw/extracurricular.webp",
+    },
+    {
+        title: "Parenting & Kemitraan",
+        description:
+            "Kelas parenting, family gathering, guest teacher dari orang tua, dan komunikasi sekolah-keluarga.",
+        image: "/modules/raw/hands.webp",
+    },
+];
 
 const curriculumElements = [
     {
@@ -17,315 +81,236 @@ const curriculumElements = [
     {
         title: "Jati Diri",
         description:
-            "Identitas diri, budaya Sunda, Pancasila, kesadaran lingkungan, serta perkembangan sosial-emosional.",
+            "Identitas diri, budaya Sunda, Pancasila, kesadaran lingkungan, dan sosial-emosional.",
     },
     {
-        title: "Literasi, STEAM, dan Seni",
+        title: "Literasi, Matematika, Sains, & Seni",
         description:
-            "Stimulasi literasi, matematika, sains, teknologi, rekayasa, dan seni melalui kegiatan sentra, proyek, dan eksplorasi.",
+            "Stimulasi melalui kegiatan sentra, proyek, eksplorasi, seni, dan teknologi sederhana.",
     },
 ];
 
-const themes = [
+const themes: [string, string][] = [
     ["Term 1", "About Me / Segalanya tentang Aku dan Lingkunganku"],
     ["Term 2", "Bandung Kotaku Penuh Cinta dan Budaya"],
     ["Term 3", "Alam Semesta Tanda Kebesaran Allah SWT"],
     ["Term 4", "Binatang Sahabat Ciptaan Allah"],
 ];
 
-const featuredPrograms = [
-    {
-        title: "One Day One Ayat",
-        description:
-            "Pembiasaan hafalan Al-Qur'an secara bertahap untuk menumbuhkan kecintaan kepada Al-Qur'an.",
-    },
-    {
-        title: "Tahsin dan Tahfizh",
-        description:
-            "Penguatan bacaan dan hafalan Al-Qur'an sesuai tahap perkembangan anak.",
-    },
-    {
-        title: "Pembelajaran Sentra",
-        description:
-            "Sentra Agama, Persiapan, Bahan Alam & Sains, Seni & Motorik, Bermain Peran, dan Balok.",
-    },
-    {
-        title: "Budaya Sunda",
-        description:
-            "Pengenalan angklung, permainan tradisional, membatik, makanan khas Sunda, dan kegiatan budaya.",
-    },
-    {
-        title: "Outing Class",
-        description:
-            "Anak belajar langsung melalui pengalaman mengenal kota, budaya, alam, dan lingkungan.",
-    },
-    {
-        title: "Pekan Sains",
-        description:
-            "Eksplorasi dan percobaan sederhana untuk menumbuhkan rasa ingin tahu serta kemampuan memecahkan masalah.",
-    },
-    {
-        title: "Kemandirian dan Karakter",
-        description:
-            "Pembiasaan sopan santun, tanggung jawab, kerja sama, kepedulian, dan percaya diri.",
-    },
-    {
-        title: "Kemitraan Orang Tua",
-        description:
-            "Kelas parenting, family gathering, guest teacher, dan komunikasi aktif antara sekolah dan keluarga.",
-    },
-];
-
-const outcomes = [
-    "Mencintai Allah SWT dan Al-Qur'an melalui hafalan Juz 30 minimal setengah juz, surat pilihan, dan ayat pilihan.",
-    "Terbiasa berdoa, bersikap sopan, serta mengenal akhlak dan budi pekerti.",
-    "Terbiasa melakukan pembiasaan ibadah seperti salat wajib dan salat Dhuha.",
-    "Mandiri dalam aktivitas sehari-hari.",
-    "Memiliki kemampuan sosial dan bahasa untuk berinteraksi.",
-    "Mampu mengelola emosi sesuai tahap perkembangan.",
-    "Mengembangkan kemampuan motorik kasar dan halus.",
-    "Menunjukkan rasa ingin tahu, kreativitas, dan kemampuan memecahkan masalah sederhana.",
-    "Mengenal literasi, numerasi, sains, teknologi sederhana, seni, dan budaya lokal.",
-    "Siap melanjutkan ke jenjang SD atau MI melalui pengalaman belajar yang menyenangkan.",
-];
-
-const facilities = [
-    ["Sentra Agama", "Penguatan nilai Islam, doa, hafalan, akhlak, dan pembiasaan ibadah."],
-    ["Sentra Persiapan", "Literasi baca-tulis, numerasi, dan pengenalan teknologi sederhana."],
-    ["Sentra Bahan Alam & Sains", "Eksplorasi alam, percobaan sederhana, dan pengembangan rasa ingin tahu."],
-    ["Sentra Seni & Motorik", "Menggambar, menari, musik, serta keterampilan motorik halus dan kasar."],
-    ["Sentra Bermain Peran", "Melatih bahasa, sosial-emosional, empati, dan kerja sama."],
-    ["Sentra Balok", "Melatih kreativitas, konstruksi, koordinasi, dan pemecahan masalah."],
-    ["Area Bermain", "Mendukung aktivitas fisik, sosial, dan eksplorasi."],
-    ["Fasilitas Sanitasi", "Mendukung pembiasaan hidup bersih dan sehat."],
+const facilitiesList = [
+    "Sentra Agama (Penguatan nilai Islam, doa, hafalan, & ibadah).",
+    "Sentra Persiapan (Literasi, numerasi, & pengenalan IT).",
+    "Sentra Bahan Alam & Sains (Eksplorasi & percobaan sederhana).",
+    "Sentra Seni & Motorik (Menggambar, menari, musik, motorik).",
+    "Sentra Bermain Peran (Bahasa, sosial-emosional, & kerja sama).",
+    "Sentra Balok (Kreativitas, konstruksi, & pemecahan masalah).",
+    "Area bermain indoor & outdoor ramah anak.",
+    "Fasilitas sanitasi bersih & higienis.",
+    "Pendampingan guru & pendamping berpengalaman.",
 ];
 
 const requirements = [
-    "Usia sekitar 4-5 tahun untuk TK A dan 5-6 tahun untuk TK B.",
+    "Usia TK A: Sekitar 4–5 tahun | TK B: Sekitar 5–6 tahun.",
     "Mengisi formulir pendaftaran.",
-    "Menyerahkan fotokopi Akta Kelahiran.",
-    "Menyerahkan fotokopi Kartu Keluarga.",
-    "Menyerahkan fotokopi KTP orang tua atau wali.",
-    "Menyerahkan pas foto anak.",
-    "Menyerahkan kartu imunisasi atau buku kesehatan anak jika diperlukan.",
+    "Fotokopi Akta Kelahiran.",
+    "Fotokopi Kartu Keluarga.",
+    "Fotokopi KTP orang tua/wali.",
+    "Pas foto anak.",
+    "Fotokopi kartu imunisasi/buku kesehatan anak.",
     "Mengikuti observasi awal atau asesmen kesiapan anak.",
     "Melengkapi administrasi sesuai ketentuan sekolah.",
 ];
 
-function SectionContainer({
-    children,
-    className = "",
-    id,
-}: Readonly<{
-    children: ReactNode;
-    className?: string;
-    id?: string;
-}>) {
-    return (
-        <section id={id} className={`px-6 md:px-16 lg:px-24 xl:px-36 ${className}`}>
-            <div>{children}</div>
-        </section>
-    );
-}
+const outcomes = [
+    "Memiliki kecintaan kepada Allah SWT & Al-Qur’an (Hafalan Juz 30 min. setengah juz, Surat Pilihan An-Naba, Al-Mulk).",
+    "Terbiasa berdoa dan berperilaku sopan santun.",
+    "Mengenal nilai agama, akhlak, dan budi pekerti melalui pembiasaan Sholat Wajib & Dhuha.",
+    "Mandiri dalam aktivitas sehari-hari.",
+    "Memiliki kemampuan sosial dan bahasa untuk berinteraksi.",
+    "Mampu mengelola emosi sesuai tahap perkembangan.",
+    "Mengembangkan motorik kasar dan halus secara optimal.",
+    "Menunjukkan rasa ingin tahu, kreativitas, dan pemecahan masalah sederhana.",
+    "Mengenal literasi, numerasi, sains, teknologi sederhana, seni, dan budaya lokal.",
+    "Siap melanjutkan ke jenjang SD/MI dengan pengalaman belajar yang menyenangkan.",
+];
+
+const tkSchedule: [string, string][] = [
+    ["Senin - Kamis (TK A)", "07.30 - 11.00"],
+    ["Senin - Kamis (TK B)", "07.30 - 11.30"],
+    ["Jumat (TK A & B)", "07.30 - 10.30"],
+];
+
+const dailyFlow: [string, string][] = [
+    [
+        "Kegiatan Awal",
+        "Penyambutan, doa, lagu nasional, diskusi ringan (Circle Time).",
+    ],
+    [
+        "Kegiatan Inti",
+        "Kegiatan tematik, main peran, eksperimen, proyek mini, dan kegiatan sentra.",
+    ],
+    [
+        "Kegiatan Penutup",
+        "Refleksi, apresiasi, evaluasi ringan, dan doa pulang.",
+    ],
+];
 
 export default function TKPage() {
     return (
         <section className="w-full overflow-hidden bg-[var(--background)] font-sans">
-            <div className="relative flex min-h-[230px] items-end bg-neutral-300 px-6 pb-9 md:min-h-[270px] md:px-16 md:pb-11 lg:px-24 xl:px-36">
-                <div className="absolute inset-0 bg-gradient-to-b from-neutral-200 via-neutral-400 to-black/85" />
-                <div className="relative z-10 mx-auto w-full">
-                    <h1 className="text-3xl font-bold text-white md:text-4xl">
-                        Program Kami
-                    </h1>
-                </div>
-            </div>
+            <PageHero title="Program" image="/modules/raw/read.webp" />
 
             <SubNavbar section="program" ariaLabel="Navigasi Program" />
-            
-            <SectionContainer
-                id="tkit"
-                className="bg-[var(--background)] pb-24 pt-14 md:pb-32 md:pt-16"
+
+            <PageSection
+                id="tk"
+                className="bg-white"
+                spacing="editorial"
             >
-                <h2 className="text-2xl font-bold text-[var(--foreground)] md:text-3xl">
-                    Taman Kanak-Kanak Islam Terpadu
-                </h2>
+                <SectionTitle>Taman Kanak-Kanak (TK)</SectionTitle>
 
-                <p className="mt-8 max-w-5xl text-justify text-sm leading-7 text-slate-700 md:text-[15px]">
-                    Program TK IT Zaid Bin Tsabit terdiri dari Kelompok A dan
-                    Kelompok B untuk mendukung tumbuh kembang anak usia 4-6
-                    tahun secara holistik. Pembelajaran Islami, bermain
-                    bermakna, kegiatan sentra, dan pengalaman belajar yang
-                    menyenangkan dipadukan dengan penguatan karakter, literasi,
-                    numerasi, sains sederhana, seni, motorik, serta budaya
-                    lokal untuk membentuk generasi Qur&apos;ani yang kreatif,
-                    mandiri, tangguh, dan berakhlakul karimah.
-                </p>
-
-                <div className="mt-16">
-                    <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
-                        Kurikulum TK
-                    </h3>
-                    <p className="mt-5 max-w-5xl text-justify text-sm leading-7 text-slate-700 md:text-[15px]">
-                        Kurikulum mengacu pada Kurikulum Merdeka, Kurikulum Khas
-                        Zaid, dan pendekatan pembelajaran mendalam. Proses
-                        belajar berpusat pada anak, berbasis bermain, tematik
-                        integratif, dan mendukung transisi PAUD ke SD yang
-                        menyenangkan.
-                    </p>
-                    <div className="mt-7 grid gap-5 md:grid-cols-3">
-                        {curriculumElements.map((element) => (
-                            <article
-                                key={element.title}
-                                className="rounded-2xl bg-[var(--foreground)] p-7 text-white"
-                            >
-                                <h4 className="font-bold text-[var(--accent)]">
-                                    {element.title}
-                                </h4>
-                                <p className="mt-3 text-sm leading-6 text-white/80">
-                                    {element.description}
-                                </p>
-                            </article>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="mt-16 grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+                <div className="mt-10 grid items-center gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
                     <div>
                         <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
-                            Tema Besar Pembelajaran
+                            Deskripsi TK
                         </h3>
-                        <p className="mt-4 text-sm leading-7 text-slate-600">
-                            Tema dapat disesuaikan dengan minat anak dan hasil
-                            evaluasi pembelajaran.
-                        </p>
+                        <div className="mt-7 space-y-7 text-justify text-sm leading-7 text-slate-700 md:text-[15px]">
+                            <p>
+                                Program TK IT Zaid bin Tsabit terdiri dari Kelompok A
+                                dan Kelompok B yang dirancang khusus untuk mendampingi tumbuh
+                                kembang anak usia 4–6 tahun pada masa usia emas (golden age).
+                                Kami menghadirkan suasana belajar yang hangat, aman, dan penuh
+                                kasih sayang agar setiap anak merasa nyaman serta bersemangat
+                                dalam mengeksplorasi potensi dirinya.
+                            </p>
+                            <p>
+                                Melalui pendekatan pembelajaran berbasis sentra (Beyond Centers and
+                                Circle Time) serta bermain yang bermakna, anak diajak belajar secara
+                                aktif. Seluruh kegiatan terintegrasi untuk mengstimulasi aspek
+                                keagamaan, kemampuan berbahasa, kognitif, sosial-emosional,
+                                hingga perkembangan fisik-motorik secara seimbang dan holistik.
+                            </p>
+                            <p>
+                                Selain stimulasi kreativitas dan kesiapan dasar menuju jenjang
+                                sekolah dasar (SD), kami menanamkan pembiasaan nilai-nilai Al-Qur'an,
+                                adab harian, serta kecintaan pada budaya lokal sejak dini guna
+                                membentuk generasi Qur’ani yang kreatif, mandiri, tangguh, dan
+                                berakhlakul karimah.
+                            </p>
+                        </div>
                     </div>
-                    <div className="overflow-hidden rounded-2xl border border-slate-200">
-                        {themes.map(([term, theme]) => (
-                            <div
-                                key={term}
-                                className="grid gap-2 border-b border-slate-200 bg-white p-5 last:border-0 sm:grid-cols-[100px_1fr]"
-                            >
-                                <p className="font-bold text-[var(--foreground)]">
-                                    {term}
-                                </p>
-                                <p className="text-sm leading-6 text-slate-600">
-                                    {theme}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
 
-                <div className="mt-16">
-                    <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
-                        Program Unggulan
-                    </h3>
-                    <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                        {featuredPrograms.map((program) => (
-                            <article
-                                key={program.title}
-                                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-                            >
-                                <h4 className="font-bold text-[var(--foreground)]">
-                                    {program.title}
-                                </h4>
-                                <p className="mt-3 text-sm leading-6 text-slate-600">
-                                    {program.description}
-                                </p>
-                            </article>
-                        ))}
+                    <div className="relative min-h-[340px] overflow-hidden rounded-2xl bg-slate-200 shadow-lg sm:min-h-[460px]">
+                        <Image
+                            src="/modules/raw/tkit.webp"
+                            alt="Kegiatan Program TK"
+                            fill
+                            sizes="(min-width: 1024px) 54vw, 100vw"
+                            className="object-cover"
+                        />
                     </div>
                 </div>
+            </PageSection>
 
-                <div className="mt-16 rounded-2xl bg-slate-50 p-7 md:p-10">
-                    <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
-                        Capaian Pembelajaran
-                    </h3>
-                    <ul className="mt-7 grid gap-x-10 gap-y-4 md:grid-cols-2">
-                        {outcomes.map((outcome) => (
-                            <li
-                                key={outcome}
-                                className="flex gap-3 text-sm leading-7 text-slate-700"
-                            >
-                                <span
-                                    aria-hidden="true"
-                                    className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]"
-                                />
-                                <span>{outcome}</span>
-                            </li>
-                        ))}
-                    </ul>
+            <PageSection className="bg-[var(--foreground)]" spacing="editorial">
+                <FeatureGrid
+                    title="Program Unggulan TK"
+                    titleClassName="text-[var(--background)]"
+                    items={featuredPrograms}
+                    variant="image"
+                    scrollable
+                    noBorder
+                />
+
+                <h3 className="mt-12 text-2xl font-bold text-[var(--background)]">
+                    Kurikulum &amp; Elemen Capaian Pembelajaran
+                </h3>
+
+                <p className="mt-3 text-[var(--background)] text-justify text-sm leading-7 md:text-[15px]">
+                    Kurikulum TK IT Zaid bin Tsabit mengacu pada Kurikulum
+                    Merdeka, Kurikulum Khas Zaid, dan pendekatan Deep Learning.
+                    Pembelajaran berpusat pada anak, berbasis bermain, tematik
+                    integratif, dan mendukung transisi PAUD ke SD yang
+                    menyenangkan.
+                </p>
+
+                <div className="mt-5 grid gap-5 md:grid-cols-3">
+                    {curriculumElements.map((element, index) => (
+                        <FeatureCard
+                            key={element.title}
+                            title={element.title}
+                            description={element.description}
+                            index={index}
+                        />
+                    ))}
                 </div>
 
-                <div className="mt-16">
-                    <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
-                        Fasilitas Spesifik TK
-                    </h3>
-                    <div className="mt-7 grid gap-5 md:grid-cols-2">
-                        {facilities.map(([title, description]) => (
-                            <article
-                                key={title}
-                                className="rounded-2xl border border-slate-200 bg-white p-6"
-                            >
-                                <h4 className="font-bold text-[var(--foreground)]">
-                                    {title}
-                                </h4>
-                                <p className="mt-3 text-sm leading-6 text-slate-600">
-                                    {description}
-                                </p>
-                            </article>
-                        ))}
-                    </div>
-                </div>
+                <h3 className="mt-12 text-2xl font-bold text-[var(--background)]">
+                    Tema Besar Pembelajaran
+                </h3>
+                <DetailTable items={themes} gridColsClass="sm:grid-cols-[100px_1fr]" />
+            </PageSection>
 
-                <div className="mt-16 grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-                    <article className="rounded-2xl bg-[var(--foreground)] p-7 text-white md:p-9">
-                        <h3 className="text-xl font-bold md:text-2xl">
-                            Jadwal Pembelajaran
+            <PageSection className="" spacing="editorial">
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <article className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm md:p-10">
+                        <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
+                            Fasilitas TK
                         </h3>
-                        <div className="mt-6 space-y-6 text-sm leading-7 text-white/85">
-                            <div>
-                                <p className="font-bold text-[var(--accent)]">
-                                    TK A
-                                </p>
-                                <p>Senin-Kamis: 08.00-12.30</p>
-                                <p>Jumat: 07.30-10.15</p>
-                            </div>
-                            <div>
-                                <p className="font-bold text-[var(--accent)]">
-                                    TK B
-                                </p>
-                                <p>Senin-Kamis: 08.00-13.00</p>
-                                <p>Jumat: 07.30-10.30</p>
-                            </div>
+                        <div className="mt-7">
+                            <DotList items={facilitiesList} />
                         </div>
                     </article>
 
-                    <div>
+                    <article className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm md:p-10">
                         <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
-                            Syarat Pendaftaran
+                            Syarat Pendaftaran TK
                         </h3>
-                        <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-                            {requirements.map((requirement) => (
-                                <li
-                                    key={requirement}
-                                    className="flex gap-3 text-sm leading-6 text-slate-700"
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]"
-                                    />
-                                    <span>{requirement}</span>
-                                </li>
-                            ))}
-                        </ul>
-                        <p className="mt-6 text-xs leading-5 text-slate-500">
-                            Persyaratan dapat berubah mengikuti kebijakan resmi
-                            sekolah pada periode pendaftaran berjalan.
+                        <p className="mt-5 text-sm leading-7 text-slate-700">
+                            Persyaratan umum pendaftaran peserta didik baru:
                         </p>
-                    </div>
+                        <div className="mt-5">
+                            <DotList items={requirements} />
+                        </div>
+                    </article>
                 </div>
-            </SectionContainer>
+            </PageSection>
+
+            <GradientBanner
+                imageSrc="/modules/raw/active.webp"
+                imageAlt="Pembelajaran siswa TK"
+                imageHeightClass="h-[300px] sm:h-[400px] lg:h-[520px]"
+                containerClassName="lg:grid-cols-[0.92fr_1.08fr] lg:gap-16"
+            >
+                <article className="rounded-2xl bg-white p-7 shadow-lg md:p-10">
+                    <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
+                        Capaian TK
+                    </h3>
+                    <p className="mt-5 text-sm leading-7 text-slate-700">
+                        Capaian yang diharapkan:
+                    </p>
+                    <div className="mt-5">
+                        <DotList items={outcomes} />
+                    </div>
+                </article>
+            </GradientBanner>
+
+            <PageSection className="bg-white" spacing="editorial">
+                <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
+                    Jadwal TK
+                </h3>
+                <p className="mt-5 max-w-4xl text-sm leading-7 text-slate-700 md:text-[15px]">
+                    Jadwal kegiatan pembelajaran TK IT Zaid bin Tsabit disesuaikan dengan kalender pendidikan dan kelompok usia.
+                </p>
+                <div className="mt-7 grid gap-5 sm:grid-cols-2">
+                    <ScheduleCard title="TK IT Zaid bin Tsabit" slots={tkSchedule} />
+                </div>
+
+                <h4 className="mt-10 text-lg font-bold text-[var(--foreground)]">
+                    Contoh alur kegiatan harian TK:
+                </h4>
+                <DetailTable items={dailyFlow} />
+            </PageSection>
         </section>
     );
 }

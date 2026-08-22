@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
     getUsers,
@@ -13,6 +12,8 @@ import {
 } from "../../../actions/users";
 import { logoutAction } from "../../../actions/auth";
 import SubNavbar from "../../../components/subnavbar/subnavbar";
+import { Button } from "../../../components/button/button";
+import { PageHero, PageSection } from "../../../components/layout/page-layout";
 
 interface User {
     id: number;
@@ -23,23 +24,6 @@ interface User {
 interface Session {
     userId: number;
     username: string;
-}
-
-// SectionContainer dengan padding horizontal yang lebih lega
-function SectionContainer({
-    children,
-    className = "",
-    id,
-}: Readonly<{
-    children: ReactNode;
-    className?: string;
-    id?: string;
-}>) {
-    return (
-        <section id={id} className={`px-5 sm:px-8 md:px-16 lg:px-24 xl:px-32 ${className}`}>
-            <div>{children}</div>
-        </section>
-    );
 }
 
 export default function AksesPage() {
@@ -60,7 +44,7 @@ export default function AksesPage() {
             try {
                 const sessionData = await checkSession();
                 if (!sessionData) {
-                    router.replace('/admin/login');
+                    router.replace('/auth/login');
                     return;
                 }
                 if (!isMounted) return;
@@ -77,7 +61,7 @@ export default function AksesPage() {
                 setLoading(false);
             } catch (err) {
                 console.error('Error initializing page:', err);
-                router.replace('/admin/login');
+                router.replace('/auth/login');
             }
         }
 
@@ -145,66 +129,66 @@ export default function AksesPage() {
         router.push('/admin/login');
     };
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-                <div className="text-[#0c2b5e] font-semibold text-lg">Memuat...</div>
-            </div>
-        );
-    }
-
-    if (!session) return null;
+    if (!loading && !session) return null;
 
     return (
-        <section className="w-full overflow-hidden bg-[var(--background)] font-sans">
-            <div className="relative flex min-h-[230px] items-end bg-neutral-300 px-6 pb-9 md:min-h-[270px] md:px-16 md:pb-11 lg:px-24 xl:px-32">
-                <div className="absolute inset-0 bg-gradient-to-b from-neutral-200 via-neutral-400 to-black/85" />
-                <div className="relative z-10 mx-auto w-full">
-                    <h1 className="text-3xl font-bold text-white md:text-4xl">
-                        Admin Panel
-                    </h1>
-                    <span className="text-sm text-white sm:text-base mt-1 block">
-                        Hallo, {session.username}
+        <section className="internal-page w-full overflow-hidden bg-[var(--background)] font-sans">
+            <PageHero
+                title="Admin Panel"
+                image="/modules/raw/facilities.webp"
+                subtitle={
+                    <span className="mt-1 block text-sm text-white sm:text-base">
+                        Hallo, {session?.username || "..."}
                     </span>
-                </div>
-            </div>
+                }
+            />
 
             <SubNavbar section="admin" ariaLabel="Navigasi Admin" />
 
-            <SectionContainer
+            <PageSection
                 id="pengaturan-akses"
-                className="bg-[var(--background)] pb-28 pt-14 sm:pb-36 sm:pt-20 md:pb-48 md:pt-24"
+                className="internal-content-section bg-[var(--background)]"
             >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                {loading ? (
+                    <div className="rounded-lg bg-white p-8 text-center outline outline-1 outline-gray-300">
+                        <p className="text-sm text-slate-500">Memuat pengaturan...</p>
+                    </div>
+                ) : session ? (
+                <>
+                <div className="mb-12">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <h2 className="text-2xl font-bold text-[var(--foreground)] md:text-3xl">
                         Daftar User
                     </h2>
                     
                     <div className="flex gap-2">
-                        <button 
+                        <Button
                             onClick={handleLogout}
-                            className="w-full sm:w-auto px-6 py-2.5 bg-[#fa003f] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors shadow-md text-sm"
+                            variant="danger"
+                            fullWidth
+                            className="sm:w-fit"
                         >
                             Logout
-                        </button>
-                        <button 
+                        </Button>
+                        <Button
                             onClick={() => {
                                 setShowAddModal(true);
                                 setError("");
                             }}
-                            className="w-full sm:w-auto px-6 py-2.5 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors shadow-md text-sm"
+                            fullWidth
+                            className="sm:w-fit"
                         >
                             Tambah User
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
-                <p className="text-sm text-slate-500 mt-2 mb-16">
+                <p className="text-sm text-slate-500">
                     Logged in as: <span className="font-semibold">{session.username}</span> • Total: {userCount} user
                 </p>
+                </div>
 
                 <div className="mx-auto max-w-7xl">
-                    {/* User List Card - padding dan ukuran lebih besar */}
                     <div className="bg-[var(--background)] rounded-lg shadow-md overflow-hidden">
                         {users.length === 0 ? (
                             <div className="p-10 text-center text-slate-500">
@@ -238,18 +222,18 @@ export default function AksesPage() {
 
                                         {/* Kanan: tombol aksi dengan spacing besar */}
                                         <div className="flex gap-4 self-start sm:self-center flex-shrink-0">
-                                            <button
+                                            <Button
                                                 onClick={() => {
                                                     setShowEditModal(user);
                                                     setError("");
                                                 }}
-                                                className="px-5 py-2.5 sm:px-6 sm:py-3 bg-blue-50 text-blue-600 text-sm font-medium rounded-full hover:bg-blue-100 transition-colors"
+                                                variant="outline"
                                             >
                                                 Edit
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 onClick={() => handleDeleteUser(user.id)}
-                                                className="px-5 py-2.5 sm:px-6 sm:py-3 bg-red-50 text-red-600 text-sm font-medium rounded-full hover:bg-red-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                                variant="danger"
                                                 disabled={session.userId === user.id || userCount <= 1}
                                                 title={
                                                     session.userId === user.id
@@ -260,7 +244,7 @@ export default function AksesPage() {
                                                 }
                                             >
                                                 Hapus
-                                            </button>
+                                            </Button>
                                         </div>
                                     </div>
                                 ))}
@@ -268,7 +252,9 @@ export default function AksesPage() {
                         )}
                     </div>
                 </div>
-            </SectionContainer>
+                </>
+                ) : null}
+            </PageSection>
 
             {/* Add User Modal - lebih lega */}
             {showAddModal && (
@@ -317,23 +303,26 @@ export default function AksesPage() {
                                 </p>
                             )}
                             <div className="flex flex-col-reverse sm:flex-row gap-4 mt-6">
-                                <button
+                                <Button
                                     type="button"
                                     onClick={() => {
                                         setShowAddModal(false);
                                         setError("");
                                     }}
-                                    className="w-full sm:flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-full hover:bg-gray-50 transition-colors"
+                                    variant="outline"
+                                    fullWidth
+                                    className="sm:flex-1"
                                 >
                                     Batal
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="w-full sm:flex-1 px-4 py-3 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors disabled:opacity-50"
+                                    fullWidth
+                                    className="sm:flex-1"
                                 >
                                     {isLoading ? "Menyimpan..." : "Simpan"}
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>
@@ -387,23 +376,26 @@ export default function AksesPage() {
                                 </p>
                             )}
                             <div className="flex flex-col-reverse sm:flex-row gap-4 mt-6">
-                                <button
+                                <Button
                                     type="button"
                                     onClick={() => {
                                         setShowEditModal(null);
                                         setError("");
                                     }}
-                                    className="w-full sm:flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-full hover:bg-gray-50 transition-colors"
+                                    variant="outline"
+                                    fullWidth
+                                    className="sm:flex-1"
                                 >
                                     Batal
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="w-full sm:flex-1 px-4 py-3 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors disabled:opacity-50"
+                                    fullWidth
+                                    className="sm:flex-1"
                                 >
                                     {isLoading ? "Menyimpan..." : "Simpan"}
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>

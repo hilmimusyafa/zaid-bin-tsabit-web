@@ -1,42 +1,31 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { ReactNode } from "react";
 import { saveLinkSettingsAction, getLinkSettings } from "../../../actions/settings";
 import SubNavbar from "../../../components/subnavbar/subnavbar"; 
-
-// Definisi SectionContainer (sama seperti di file page.tsx)
-function SectionContainer({
-    children,
-    className = " ",
-    id,
-}: Readonly<{
-    children: ReactNode;
-    className?: string;
-    id?: string;
-}>) {
-    return (
-        <section id={id} className={`px-6 md:px-16 lg:px-24 xl:px-36 py-4 md:py-6 ${className}`}>
-        <div className="mx-auto max-w-lg w-full">{children}</div>
-        </section>
-    );
-}
+import { Button } from "../../../components/button/button";
+import { PageHero, PageSection } from "../../../components/layout/page-layout";
+import { checkSession } from "../../../actions/users";
 
 export default function LinkPage() {
     const [linkBrosur, setLinkBrosur] = useState("");
     const [linkPendaftaran, setLinkPendaftaran] = useState("");
+    const [username, setUsername] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingData, setIsLoadingData] = useState(true);
 
-    // Load existing link settings dari database
     useEffect(() => {
         async function loadSettings() {
             try {
-                const settings = await getLinkSettings();
+                const [settings, session] = await Promise.all([
+                    getLinkSettings(),
+                    checkSession(),
+                ]);
                 setLinkBrosur(settings.linkBrosur);
                 setLinkPendaftaran(settings.linkPendaftaran);
+                setUsername(session?.username ?? "");
             } catch (err) {
                 console.error("Error loading settings:", err);
             } finally {
@@ -69,7 +58,7 @@ export default function LinkPage() {
         } else {
             setSuccess("Pengaturan link berhasil disimpan!");
         }
-        } catch (err) {
+        } catch {
         setError("Terjadi kesalahan saat menyimpan pengaturan.");
         } finally {
         setIsLoading(false);
@@ -77,24 +66,26 @@ export default function LinkPage() {
     };
 
     return (
-        <section className="w-full overflow-hidden bg-[var(--background)] font-sans">
-        {/* Header Banner */}
-        <div className="relative flex min-h-[230px] items-end bg-neutral-300 px-6 pb-9 md:min-h-[270px] md:px-16 md:pb-11 lg:px-24 xl:px-36">
-            <div className="absolute inset-0 bg-gradient-to-b from-neutral-200 via-neutral-400 to-black/85" />
-            <div className="relative z-10 mx-auto w-full">
-            <h1 className="text-3xl font-bold text-white md:text-4xl">Admin Panel</h1>
-            </div>
-        </div>
+        <section className="internal-page w-full overflow-hidden bg-[var(--background)] font-sans">
+        <PageHero
+            title="Admin Panel"
+            image="/modules/raw/facilities.webp"
+            subtitle={
+                <span className="mt-1 block text-sm text-white sm:text-base">
+                    Hallo, {username || "..."}
+                </span>
+            }
+        />
 
         {/* SubNavbar */}
         <SubNavbar section="admin" ariaLabel="Navigasi Admin" />
 
         {/* Content Section */}
-        <SectionContainer
+        <PageSection
             id="pengaturan-link"
-            className="bg-[var(--background)] pb-28 pt-14 md:pb-40 md:pt-16 lg:pb-48"
+            className="internal-content-section bg-[var(--background)]"
         >
-            <h2 className="mb-16 text-2xl font-bold text-[var(--foreground)] md:text-3xl mb-8">
+            <h2 className="mb-12 text-2xl font-bold text-[var(--foreground)] md:text-3xl">
             Pengaturan Link
             </h2>
 
@@ -107,7 +98,7 @@ export default function LinkPage() {
             /* Window / Card Form (Desain mirip LoginAdminPage) */
             <div className="bg-white rounded-lg outline outline-1 outline-gray-300 ">
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6 p-6 md:p-8">
                 {/* Input LINK_BROSUR */}
                 <div className="pb-6">
                 <label
@@ -125,7 +116,7 @@ export default function LinkPage() {
                     name="LINK_BROSUR"
                     value={linkBrosur}
                     onChange={(e) => setLinkBrosur(e.target.value)}
-                    className="w-full mt-2 px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-transparent text-sm text-slate-700 transition-all placeholder:text-slate-400"
+                    className="form-control mt-2"
                     placeholder="Masukkan URL Brosur (contoh: https://drive.google.com/...)"
                     required
                 />
@@ -148,7 +139,7 @@ export default function LinkPage() {
                     name="LINK_PENDAFTARAN"
                     value={linkPendaftaran}
                     onChange={(e) => setLinkPendaftaran(e.target.value)}
-                    className="w-full mt-2 px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FACC15] focus:border-transparent text-sm text-slate-700 transition-all placeholder:text-slate-400"
+                    className="form-control mt-2"
                     placeholder="Masukkan URL Pendaftaran (contoh: https://forms.google.com/...)"
                     required
                 />
@@ -165,17 +156,19 @@ export default function LinkPage() {
                 )}
 
                 {/* Submit Button */}
-                <button
+                <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full px-8 py-3 bg-[#FACC15] text-[#0c2b5e] font-bold rounded-full hover:bg-yellow-500 transition-colors shadow-md mt-4 disabled:opacity-70 disabled:cursor-not-allowed"
+                fullWidth
+                size="lg"
+                className="mt-4"
                 >
                 {isLoading ? "Memproses..." : "Simpan"}
-                </button>
+                </Button>
             </form>
             </div>
             )}
-        </SectionContainer>
+        </PageSection>
         </section>
     );
 }

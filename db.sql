@@ -12,6 +12,15 @@ CREATE TABLE settings (
     link TEXT
 );
 
+-- Nilai awal settings. Tidak menimpa nilai yang sudah tersimpan.
+INSERT INTO settings (code, link)
+VALUES
+    ('GDRIVE_LINK', ''),
+    ('LINK_BROSUR', ''),
+    ('LINK_PENDAFTARAN', ''),
+    ('SCRIPT_GALLERY', '')
+ON CONFLICT (code) DO NOTHING;
+
 -- Tabel berita
 CREATE TABLE berita (
     id SERIAL PRIMARY KEY,

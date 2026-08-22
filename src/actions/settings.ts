@@ -3,6 +3,10 @@
 import { sql } from '../lib/db';
 import { revalidatePath } from 'next/cache';
 import { getSession } from '../lib/auth';
+import {
+    isAppsScriptWebAppUrl,
+    isGoogleDriveFolderUrl,
+} from '../lib/gallery-url';
 
 // GET: Ambil nilai setting berdasarkan code
 export async function getSettingByCode(code: string): Promise<string | null> {
@@ -72,15 +76,37 @@ export async function saveLinkSettingsAction(formData: FormData) {
     }
 }
 
-// GET: Ambil setting galeri (GDRIVE_GALLERY)
-export async function getGaleriSettings(): Promise<string> {
+export interface GaleriSettings {
+    gdriveLink: string;
+    scriptGallery: string;
+}
+
+// GET: Ambil link folder Drive dan URL Apps Script galeri.
+export async function getGaleriSettings(): Promise<GaleriSettings> {
     try {
-        const rows = await sql`SELECT link FROM settings WHERE code = 'GDRIVE_GALLERY'`;
-        if (rows.length === 0) return '';
-        return rows[0].link as string;
+        const rows = await sql`
+            SELECT code, link
+            FROM settings
+            WHERE code IN ('GDRIVE_LINK', 'SCRIPT_GALLERY', 'GDRIVE_GALLERY')
+        `;
+
+        let gdriveLink = '';
+        let scriptGallery = '';
+        let legacyScriptGallery = '';
+
+        for (const row of rows) {
+            if (row.code === 'GDRIVE_LINK') gdriveLink = row.link || '';
+            if (row.code === 'SCRIPT_GALLERY') scriptGallery = row.link || '';
+            if (row.code === 'GDRIVE_GALLERY') legacyScriptGallery = row.link || '';
+        }
+
+        return {
+            gdriveLink,
+            scriptGallery: scriptGallery || legacyScriptGallery,
+        };
     } catch (error) {
         console.error('Error fetching galeri settings:', error);
-        return '';
+        return { gdriveLink: '', scriptGallery: '' };
     }
 }
 
@@ -89,14 +115,27 @@ export async function saveGaleriSettingsAction(formData: FormData) {
     const session = await getSession();
     if (!session) return { error: 'Sesi tidak valid. Silakan login ulang.' };
 
-    const gdriveGallery = formData.get('GDRIVE_GALLERY') as string;
+    const gdriveLink = String(formData.get('GDRIVE_LINK') || '').trim();
+    const scriptGallery = String(formData.get('SCRIPT_GALLERY') || '').trim();
 
-    if (!gdriveGallery) {
-        return { error: 'Link Google Drive Gallery harus diisi.' };
+    if (!gdriveLink || !scriptGallery) {
+        return { error: 'Link folder Google Drive dan link Apps Script harus diisi.' };
+    }
+
+    if (!isGoogleDriveFolderUrl(gdriveLink)) {
+        return { error: 'Link folder Google Drive tidak valid.' };
+    }
+
+    if (!isAppsScriptWebAppUrl(scriptGallery)) {
+        return { error: 'Gunakan URL Web app Google Apps Script yang berakhiran /exec.' };
     }
 
     try {
-        await upsertSetting('GDRIVE_GALLERY', gdriveGallery);
+        await upsertSetting('GDRIVE_LINK', gdriveLink);
+        await upsertSetting('SCRIPT_GALLERY', scriptGallery);
+
+        // Hapus nama setting lama setelah berhasil dimigrasikan.
+        await sql`DELETE FROM settings WHERE code = 'GDRIVE_GALLERY'`;
 
         // Revalidate halaman yang menggunakan setting ini
         revalidatePath('/kabar/galeri');
@@ -108,4 +147,3 @@ export async function saveGaleriSettingsAction(formData: FormData) {
         return { error: 'Terjadi kesalahan saat menyimpan pengaturan galeri.' };
     }
 }
-
