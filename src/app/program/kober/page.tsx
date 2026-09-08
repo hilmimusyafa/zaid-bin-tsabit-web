@@ -32,13 +32,13 @@ const activities = [
         title: "Bercerita dan Bernyanyi",
         description:
             "Mengembangkan bahasa, kosakata, keberanian, dan ekspresi anak.",
-        image: "/modules/raw/story.webp",
+        image: "/modules/raw/tell.webp",
     },
     {
         title: "Bermain Peran",
         description:
             "Anak belajar bersosialisasi, berbagi, bergantian, dan mengenal lingkungan sekitar.",
-        image: "/modules/raw/fun.webp",
+        image: "/modules/raw/story.webp",
     },
     {
         title: "Seni dan Kreativitas",
@@ -104,8 +104,7 @@ const requirements = [
 ];
 
 const koberSchedule: [string, string][] = [
-    ["Senin - Kamis", "08.00 - 11.00"],
-    ["Jumat", "07.30 - 10.30"],
+    ["Senin - Jumat", "08.00 - 10.30"]
 ];
 
 export default function KoberPage() {

@@ -116,7 +116,7 @@ export async function Footer() {
 
                     <div className="border-t border-white/20 pt-6 mt-8 flex justify-center md:justify-start">
                         <p className="text-sm font-semibold text-white text-center">
-                            ©{new Date().getFullYear()}. TK Zaid Bin Tsabit Bandung. All Rights Reserved.
+                            ©{new Date().getFullYear()}. KOBER & TK IT Zaid bin Tsabit Bandung. All Rights Reserved.
                         </p>
                     </div>
                 </div>

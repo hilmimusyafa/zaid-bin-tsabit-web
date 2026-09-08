@@ -13,7 +13,7 @@ const features = [
   {
     title: "Qur'anic & Creative Learning",
     description:
-      "Pembelajaran Islam terintegrasi tahsin, tahfidz, akhlak, fiqih, PAI, pengembangan karakter, serta pembiasaan dan kreativitas.",
+      "Pembelajaran Islam yang terintegrasi dengan tahsin, tahfidz, akhlak, fiqih, PAI, pengembangan karakter, serta pembiasaan dan kreativitas.",
     icon: (
       <img src="/modules/values/1.webp" alt="Logo" className="h-32 w-32 md:h-36 md:w-36" />
     ),
@@ -38,14 +38,14 @@ const features = [
 
 const programs = [
   {
-    title: "Kelompok Bermain (Kober)",
+    title: "Kelompok Bermain (KOBER)",
     description: "Program untuk anak usia sekitar 3-4 tahun yang mengembangkan kemandirian, sosial, bahasa, dan motorik melalui bermain.",
     image: "/modules/raw/kober.webp",
     link: "/program/kober",
   },
   {
     title: "Taman Kanak-Kanak Islam Terpadu (TKIT)",
-    description: "Program Kelompok A dan B untuk anak usia 4-6 tahun dengan pembelajaran Islami, sentra, literasi, numerasi, sains, dan seni.",
+    description: "Program Kelompok A dan B untuk anak usia 4-7 tahun dengan pembelajaran Islami, Sentra, Literasi, Numerasi, Sains, dan Seni.",
     image: "/modules/raw/tkit.webp",
     link: "/program/tkit",
   },
@@ -84,34 +84,101 @@ const tabs = [
   },
   {
     title: "Ekstrakurikuler",
-    description: "Jadwal ekstrakurikuler ini tercantum dalam KSP TK IT Zaid bin Tsabit.",
+    description: "Ekstrakurikuler yang mendukung hobi, minat, dan bakat untuk perkembangan anak usia dini yang optimal.",
     href: "/jelajahi-kami/ekstrakurikuler",
     image: "/modules/raw/extracurricular.webp"
   }
 ];
 
 const contacts = [
-    {
+  {
     name: "Facebook",
     url: "https://www.facebook.com/zaidbintsabit",
-    icon: (
-      <img src="/modules/contacts/facebook.png" alt="Facebook" className="h-32 w-32" />
-    )
+    icon: "https://cdn.simpleicons.org/facebook/043677",
+    description: "Ikuti kabar dan kegiatan sekolah.",
+    label: "Kunjungi Facebook",
   },
   {
     name: "Instagram",
     url: "https://www.instagram.com/zaidbintsabit/",
-    icon: (
-      <img src="/modules/contacts/instagram.png" alt="Instagram" className="h-32 w-32" />
-    )
+    icon: "https://cdn.simpleicons.org/instagram/043677",
+    description: "Lihat momen belajar dan aktivitas anak.",
+    label: "Kunjungi Instagram",
   },
   {
     name: "WhatsApp",
     url: "https://wa.me/628123456789",
-    icon: (
-      <img src="/modules/contacts/whatsapp.png" alt="WhatsApp" className="h-32 w-32" />
-    )
-  }
+    icon: "https://cdn.simpleicons.org/whatsapp/043677",
+    description: "Hubungi kami untuk informasi pendaftaran.",
+    label: "Chat via WhatsApp",
+  },
+];
+
+const featuredTestimonials = [
+  {
+    parentName: "Annisa F",
+    childName: "Khalisa Nasywa",
+    quote:
+      "MasyaAllah, banyak kegiatan motorik, pengalaman yang luar biasa, hafalan murojaahnya baik, belajar sholat, dan kebiasaan-kebiasaan baik.",
+    avatar: "/modules/testimoni/annisafauziah.webp",
+    bubbleClass: "md:-rotate-1",
+  },
+  {
+    parentName: "Tania Peni Larasati",
+    childName: "Hakam Manggala Adhitama & Hammam Pandya Ardhana",
+    quote:
+      "Kami sangat bersyukur melihat perkembangan anak-anak yang tidak hanya cerdas secara akademik, tapi juga memiliki karakter dan nilai-nilai Islami yang kuat.",
+    avatar: "/modules/testimoni/taniapenilarasati.webp",
+    bubbleClass: "md:translate-y-7 md:rotate-1",
+  },
+  {
+    parentName: "Rani Puspi",
+    childName: "Qarira, Faqqih, Tsaqif",
+    quote:
+      "Kurikulumnya up-to-date, sarpras lengkap, programnya seru, dan guru serta stafnya sabar banget, rasanya seperti keluarga sendiri.",
+    avatar: "/modules/testimoni/raniapuspi.webp",
+    bubbleClass: "md:-translate-y-3 md:rotate-1",
+  },
+  {
+    parentName: "Fitri Haniffa",
+    childName: "Muhammad Raffasya Alhanan",
+    quote:
+      "TK Zaid Bin Tsabit adalah pilihan terbaik untuk fondasi keimanan dan karakter anak. Para pendidiknya sabar mendampingi tumbuh kembang anak.",
+    avatar: "/modules/testimoni/fitrihaniffa.webp",
+    bubbleClass: "md:translate-y-5 md:-rotate-1",
+  },
+  {
+    parentName: "Novita Sari",
+    childName: "Muhammad Adnan Syafiq",
+    quote:
+      "Sekolah yang sangat nyaman, pembelajarannya bagus dan membentuk anak lebih mandiri. Anak juga semakin terbiasa dan cinta Al-Qur'an.",
+    avatar: "/modules/testimoni/novitasari.webp",
+    bubbleClass: "md:-translate-y-4 md:rotate-1",
+  },
+  {
+    parentName: "Rossy",
+    childName: "Razkha EL Fatih",
+    quote:
+      "Alhamdulillah anak kami sangat senang bersekolah di TKIT Zaid Bin Tsabit dan telah membuat banyak kemajuan.",
+    avatar: "/modules/testimoni/rossyrosmini.webp",
+    bubbleClass: "md:translate-y-8 md:-rotate-1",
+  },
+  {
+    parentName: "Kenny Erza",
+    childName: "Rayyan Faeyza Alfarizqi",
+    quote:
+      "Anak saya terlihat lebih senang belajar, lebih percaya diri, dan berkembang dengan baik setiap harinya.",
+    avatar: "/modules/testimoni/kennyerza.webp",
+    bubbleClass: "md:-translate-y-2 md:-rotate-1",
+  },
+  {
+    parentName: "Zulvia Paradella Rahmani",
+    childName: "Almeera Kanzia Farzana",
+    quote:
+      "Hafalan Al-Qur'an dan doa sehari-hari semakin banyak. Acara sekolah juga dikemas menarik dan menyenangkan bagi anak-anak.",
+    avatar: "/modules/testimoni/zulviaparadellarahmani.webp",
+    bubbleClass: "md:translate-y-6 md:rotate-1",
+  },
 ];
 
 function SectionContainer({
@@ -136,6 +203,7 @@ interface HomeClientContentProps {
 
 export default function HomeClientContent({ beritaSection }: HomeClientContentProps) {
   const [activeIndex, setActiveIndex] = useState(2);
+
   return (
     <section className="w-full font-sans">
       <div className="bg-[var(--background)] relative overflow-hidden">
@@ -143,9 +211,9 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
           <div className="home-hero-copy flex w-full flex-col justify-center gap-4 pb-16 pt-12 lg:w-[55%] lg:gap-5 lg:pb-16 lg:pt-12 xl:w-[50%] xl:gap-6 xl:pb-20 xl:pt-16 2xl:w-[50%]">
             <span className="text-sm md:text-base font-bold tracking-wider text-[var(--foreground)]">
               Selamat Datang di
-            </span> 
+            </span>
             <h1 className="text-3xl font-bold leading-tight md:text-4xl lg:text-[2.15rem] xl:text-[2.75rem] 2xl:text-[3.25rem] text-[var(--foreground)]">
-              Yayasan Pendidikan & Sosial Zaid Bin Tsabit Bandung
+              Yayasan Pendidikan Sosial & Keagamaan Zaid bin Tsabit Bandung
             </h1>
             <p className="text-base leading-relaxed text-gray-700 md:text-lg lg:max-w-md xl:max-w-xl">
               Membentuk generasi Qur&apos;ani yang sehat jasmani dan rohani,
@@ -176,14 +244,14 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
           <div className="flex flex-col justify-center w-full h-full">
             <img 
               src="/modules/raw/zaid.webp" 
-              alt="Zaid Bin Tsabit School" 
+              alt="Zaid bin Tsabit School" 
               className="w-full h-full object-cover" 
             />
           </div>
           <div className="flex flex-col justify-center p-8 md:p-12 lg:p-16">
             <h2 className="text-3xl font-bold text-[var(--foreground)] md:text-4xl">Tentang Kami</h2>
             <p className="mt-6 text-sm text-justify leading-7 text-slate-700 md:text-base">
-              KOBER & TK IT Zaid Bin Tsabit merupakan lembaga Pendidikan Anak Usia Dini berbasis Islam terpadu yang berdiri sejak 2006. Sekolah menyelenggarakan program KOBER, TK Kelompok A, dan TK Kelompok B melalui pembelajaran yang menyenangkan, kontekstual, serta berlandaskan nilai-nilai Islam.
+              KOBER & TK IT Zaid bin Tsabit merupakan lembaga Pendidikan Anak Usia Dini berbasis Islam Terpadu yang berdiri sejak 2006. Sekolah menyelenggarakan program KOBER, TK Kelompok A, dan TK Kelompok B melalui pembelajaran yang menyenangkan, kontekstual, serta berlandaskan nilai-nilai Islam.
             </p>
             <ButtonLink
               href="/tentang-kami" 
@@ -221,7 +289,7 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold md:text-4xl">Program Akademik</h2>
           <p className="mt-6 text-sm leading-7 text-white/85 md:text-base">
-            Kober & TK IT Zaid Bin Tsabit menyediakan layanan pendidikan anak usia dini berupa Kelompok Bermain (KOBER) dan Taman Kanak-Kanak Islam Terpadu (TK IT) dengan sistem pembelajaran terpadu berbasis nilai-nilai Islam dan pengembangan karakter anak.
+            KOBER & TK IT Zaid bin Tsabit menyediakan layanan pendidikan anak usia dini berupa Kelompok Bermain (KOBER) dan Taman Kanak-Kanak Islam Terpadu (TK IT) dengan sistem pembelajaran terpadu berbasis nilai-nilai Islam dan pengembangan karakter anak.
           </p>
         </div>
 
@@ -310,27 +378,94 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
       </div>
 
       </SectionContainer>
-      {beritaSection}
-      <SectionContainer className="bg-[var(--background)] text-center">
-        <h2 className="text-3xl font-bold text-[var(--foreground)] md:text-4xl">Hubungi Kami</h2>
-        <div className="mt-10 grid gap-8 md:grid-cols-3">
-          {contacts.map((contact) => (
-            <article key={contact.name}>
-              <a 
-                href={contact.url} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="block p-4 rounded-lg hover:bg-gray-100/10 transition-colors cursor-pointer"
-              >
-                <div className="flex justify-center">
-                  {contact.icon}
+
+      <SectionContainer className="bg-[var(--foreground)] text-white">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="text-3xl font-bold md:text-4xl">Testimoni Ayah & Bunda</h2>
+          <p className="mt-4 text-sm leading-7 text-white/85 md:text-base">
+            Cerita singkat dari keluarga yang mempercayakan tumbuh kembang putra-putrinya bersama Zaid bin Tsabit.
+          </p>
+        </div>
+
+        <div className="my-24 grid items-start gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {featuredTestimonials.map((testimonial, index) => (
+            <article
+              key={testimonial.parentName}
+              className={`relative rounded-2xl p-5 shadow-sm transition-transform duration-300 hover:z-10 hover:scale-[1.02] ${
+                index % 2 === 0
+                  ? "rounded-tl-sm bg-white text-slate-800"
+                  : "rounded-tr-sm bg-[var(--accent)] text-[var(--foreground)]"
+              } ${testimonial.bubbleClass}`}
+            >
+              <div className="flex items-center gap-3">
+                <img
+                  src={testimonial.avatar}
+                  alt={testimonial.parentName}
+                  className="h-12 w-12 shrink-0 rounded-full object-cover"
+                />
+                <div className="min-w-0">
+                  <h3 className="truncate font-bold">{testimonial.parentName}</h3>
+                  <p className="truncate text-xs opacity-70">Orang tua dari {testimonial.childName}</p>
                 </div>
-                <h3 className="mt-5 text-xl font-bold text-[var(--foreground)]">{contact.name}</h3>
-              </a>
+              </div>
+              <p className="mt-4 text-sm leading-6">&ldquo;{testimonial.quote}&rdquo;</p>
             </article>
           ))}
         </div>
+
+        <div className="mt-8 text-center">
+          <ButtonLink href="/tentang-kami/testimoni" variant="primary">
+            Lihat Semua Testimoni
+          </ButtonLink>
+        </div>
       </SectionContainer>
+
+      {beritaSection}
+      <section className="overflow-hidden bg-[var(--background)]">
+        <div className="site-container py-12 md:py-16">
+          <div className="grid overflow-hidden rounded-2xl bg-[var(--foreground)] md:grid-cols-[0.85fr_1.15fr]">
+            <div className="relative flex min-h-72 flex-col justify-between overflow-hidden p-7 text-white md:p-10">
+              <div className="relative">
+                <h1 className="mt-4 max-w-xs text-4xl font-bold leading-tight text-white md:text-4xl">
+                  Hubungi Kami
+                </h1>
+              </div>
+              <p className="relative mt-10 max-w-sm text-sm leading-6 text-white/75">
+                Ikuti aktivitas kami atau tanyakan langsung informasi program kepada tim Zaid bin Tsabit.
+              </p>
+            </div>
+
+            <div className="border border-slate-200 bg-white p-5 md:p-7">
+              <div className="divide-y divide-slate-200">
+                {contacts.map((contact) => (
+                  <a
+                    key={contact.name}
+                    href={contact.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-4 py-5 first:pt-1 last:pb-1"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#043677]/10 p-2.5">
+                      <img
+                        src={contact.icon}
+                        alt=""
+                        className="h-full w-full object-contain"
+                      />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-bold text-[var(--foreground)]">{contact.name}</h3>
+                      <p className="mt-1 text-sm leading-6 text-slate-600">{contact.description}</p>
+                    </div>
+                    <span className="shrink-0 text-sm font-bold text-[var(--foreground)] transition-transform duration-200 group-hover:translate-x-1">
+                      &rarr;
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
   );
 }

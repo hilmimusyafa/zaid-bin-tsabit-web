@@ -16,10 +16,9 @@ const schedules: {
 }[] = [
     {
         level: "KOBER",
-        note: "3x seminggu, antara Senin Rabu Jumat atau Selasa Rabu Kamis",
+        note: "3x seminggu, antara Senin, Rabu, Jumat atau Selasa, Rabu, Kamis",
         times: [
-            ["Senin - Kamis", "08.00 - 11.00"],
-            ["Jumat", "07.30 - 10.30"],
+            ["Senin - Jumat", "08.00 - 10.30"]
         ],
     },
     {

@@ -144,10 +144,7 @@ export default function VisiMisiPage() {
                 imageAlt="Pembelajaran yang menyenangkan"
                 showBottomSpace
             >
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-                    Tagline Sekolah
-                </p>
-                <p className="mt-5 text-xl font-semibold leading-9 md:text-2xl">
+                <p className="mb-10 text-xl font-semibold leading-9 md:text-2xl">
                     “Membentuk Generasi Qur’ani, Kreatif, Mandiri, dan Tangguh.”
                 </p>
             </GradientBanner>

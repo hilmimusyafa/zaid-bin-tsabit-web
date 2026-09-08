@@ -56,7 +56,7 @@ export default function TentangKamiPage() {
                         eksplorasi, proyek sederhana, pembiasaan ibadah,
                         penguatan karakter Islami, serta pengenalan budaya
                         lokal Sunda dan lingkungan sekitar sebagai bagian
-                        dari pengalaman belajar yang bermak na.
+                        dari pengalaman belajar yang bermakna.
                     </BodyText>
 
                     <div className="-mb-20 overflow-hidden rounded-2xl bg-slate-200 shadow-[0_18px_50px_rgba(2,25,58,0.22)] md:-mb-24 lg:-my-24">
@@ -80,7 +80,7 @@ export default function TentangKamiPage() {
                         Berawal dari semangat menghadirkan pendidikan Islam
                         yang berkualitas sejak usia dini, KOBER & TK IT Zaid
                         bin Tsabit didirikan pada tahun 2006 di bawah naungan
-                        Yayasan Pendidikan dan Sosial Zaid bin Tsabit.
+                        Yayasan Pendidikan Sosial & Keagamaan Zaid bin Tsabit.
                         Berlokasi di lingkungan Bojongsoang, Kabupaten
                         Bandung, sekolah ini hadir sebagai ruang tumbuh yang
                         aman, hangat, dan bermakna bagi anak-anak pada masa

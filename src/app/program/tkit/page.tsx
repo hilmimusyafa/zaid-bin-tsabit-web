@@ -61,7 +61,7 @@ const featuredPrograms = [
     },
     {
         title: "Ekstrakurikuler",
-        description: "Angklung, futsal, drumband, dan tari tradisional.",
+        description: "Berbagai kegiatan ekstrakurikuler yang mendukung perkembangan anak seperti Angklung, Futsal, Tari Tradisional, TTQ, dan Art (Menggambar & Mewarnai).",
         image: "/modules/raw/extracurricular.webp",
     },
     {
@@ -135,9 +135,8 @@ const outcomes = [
 ];
 
 const tkSchedule: [string, string][] = [
-    ["Senin - Kamis (TK A)", "07.30 - 11.00"],
-    ["Senin - Kamis (TK B)", "07.30 - 11.30"],
-    ["Jumat (TK A & B)", "07.30 - 10.30"],
+    ["TK A", "Senin - Kamis (08.00 - 12.30)\nJumat (07.30 - 10.15)"],
+    ["TK B", "Senin - Kamis (08.00 - 13.00)\nJumat (07.30 - 10.30)"],
 ];
 
 const dailyFlow: [string, string][] = [

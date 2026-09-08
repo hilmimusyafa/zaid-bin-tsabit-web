@@ -32,7 +32,7 @@ export function ScheduleCard({
                 {formattedSlots.map(({ label, time }) => (
                     <div key={label} className="border-t border-white/15 pt-5">
                         <p className="font-bold">{label}</p>
-                        <p className="mt-1 text-sm text-white/80">{time}</p>
+                        <p className="mt-1 whitespace-pre-line text-sm text-white/80">{time}</p>
                     </div>
                 ))}
             </div>

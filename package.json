@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "db:seed": "tsx src/scripts/seedSettings.ts",
     "prebuild": "pnpm db:seed",
     "build": "next build",

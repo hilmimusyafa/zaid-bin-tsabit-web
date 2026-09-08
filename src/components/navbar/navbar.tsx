@@ -137,23 +137,33 @@ export function Navbar({ linkPendaftaran = '#' }: NavbarProps) {
       {/* Top Bar */}
       <div className="bg-[var(--foreground)] text-white">
         <div className="site-container flex items-center justify-between gap-3 overflow-hidden whitespace-nowrap py-2 text-[11px] tracking-wide sm:text-xs lg:text-[13px]">
-          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden md:gap-2">
+          <a
+            href="https://maps.app.goo.gl/qEAGqNmZBoMg4pDR9"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-w-0 items-center gap-1.5 overflow-hidden md:gap-2 hover:opacity-80 transition-opacity"
+          >
             <svg className="w-3.5 h-3.5 md:w-4 md:h-4 text-[var(--accent)] shrink-0" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
             </svg>
-            <span className="hidden font-semibold md:inline truncate">
-              Griya bandung Asri 2 (GBA), Komplek Griya Bandung Asri 2 Blok D-3 No. 14, Jl. Tirtawangi Raya
+            <span className="hidden font-semibold md:inline truncate hover:underline">
+              Komplek Griya Bandung Asri (GBA) 2 Blok D-3 No. 14, Jl. Tirtawangi Raya
             </span>
-            <span className="md:hidden truncate">
+            <span className="md:hidden font-semibold truncate hover:underline">
               Bandung
             </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5 font-semibold md:gap-2">
+          </a>
+          <a
+            href="https://wa.me/6285183355956"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex shrink-0 items-center gap-1.5 font-semibold md:gap-2 hover:opacity-80 transition-opacity"
+          >
             <svg className="w-3.5 h-3.5 md:w-4 md:h-4 text-[var(--accent)]" fill="currentColor" viewBox="0 0 20 20">
               <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1 h-2C7.82 18 2 12.18 2 5V3z" />
             </svg>
-            <span>0851-8335-5956</span>
-          </div>
+            <span className="hover:underline">0851-8335-5956</span>
+          </a>
         </div>
       </div>
 
