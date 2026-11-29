@@ -195,7 +195,7 @@ Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 - [ ] File **`netlify.toml` sudah ada di repo** (mengatur build, folder `dist`, redirect tampilan, dan cache) — tidak perlu dibuat manual. Netlify akan membacanya otomatis.
 - [ ] ⚠️ **Jika situs Netlify ini dulunya versi Next.js**: hapus plugin lama lewat **Site configuration → Build & deploy → Plugins** → hapus **@netlify/plugin-nextjs** (plugin ini penyebab error build ".next does not exist").
 - [ ] Push repo ke GitHub → login https://app.netlify.com → **Add new site** → **Import an existing project** → pilih repo → **Deploy** (konfigurasi dibaca otomatis dari `netlify.toml`)
-- [ ] **Environment variables** (Site configuration → Environment variables): isi `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_VERSION=20` sudah diatur di `netlify.toml`; semua dibutuhkan saat build)
+- [ ] **Environment variables** (Site configuration → Environment variables): isi `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_VERSION=20` dan `SECRETS_SCAN_OMIT_KEYS` sudah diatur di `netlify.toml`; semua dibutuhkan saat build)
 - [ ] **Clear cache and deploy site** (menu Deploy) agar env terpakai
 - [ ] **Sambungkan API** (Site configuration → Redirects → Add redirect):
 
@@ -256,6 +256,7 @@ Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 | Domain baru "not found" / SSL error | DNS belum menyebar | Tunggu sampai 24 jam; cocokkan record dengan yang Render minta |
 | Semua error setelah ganti kode | Perubahan kode bermasalah | Lihat log Render; kalau perlu **Rollback** (menu deploy lama) |
 | Deploy Netlify gagal: `@netlify/plugin-nextjs` | Situs Netlify dulunya versi Next.js | Hapus plugin di **Site configuration → Plugins**; kalau sulit ditemukan: buat **situs Netlify baru** dari repo (konfigurasi otomatis bersih, ±2 menit) lalu hapus situs lama |
+| Deploy Netlify gagal: "Secrets scanning found secrets" | Scanner mendeteksi nilai `SEEDING_USERNAME`/`SEEDING_PASSWORD` (admin/password123) yang memang ditulis publik di panduan & kode sebagai kredensial default | Sudah diperbaiki lewat `SECRETS_SCAN_OMIT_KEYS` di `netlify.toml` — deploy ulang. Kunci rahasia asli (JWT_SECRET, koneksi DB) tetap di-scan |
 
 > Alat cek cepat: buka `https://alamat-website/api/auth/session` → kalau muncul `null` berarti API dan database hidup. Lewat `braincore/CONTEXT.md` ada cara diagnosis lebih dalam.
 

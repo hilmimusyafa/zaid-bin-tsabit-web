@@ -151,7 +151,9 @@ Web Service → Build: `corepack enable && pnpm install && pnpm build` · Start:
 **B. Netlify/Vercel frontend + Render backend:**
 `netlify.toml` is **committed in the repo root** — it sets build (`corepack enable && pnpm install && pnpm build`), publish `dist`, SPA fallback `/* → /index.html 200`, and cache headers (`/assets/*` 1y, `/modules/*` + `/logo/*` 30d), plus `NODE_VERSION=20`. The `/api/* → <render-app>/api/:splat` proxy redirect is added **via the Netlify UI** (Site configuration → Redirects, status 200 rewrite) because the backend URL is deployment-specific.
 
-⚠️ Netlify gotcha: a site that previously deployed the Next.js version has the `@netlify/plugin-nextjs` plugin and `.next` publish dir in UI settings — remove the plugin (Site configuration → Plugins) and let `netlify.toml` override the rest, or builds fail with ".next does not exist".
+⚠️ Netlify gotcha 1: a site that previously deployed the Next.js version has the `@netlify/plugin-nextjs` plugin and `.next` publish dir in UI settings — remove the plugin (Site configuration → Plugins) and let `netlify.toml` override the rest, or builds fail with ".next does not exist".
+
+⚠️ Netlify gotcha 2: secrets scanning fails the build with "Secrets scanning found secrets" because the values of `SEEDING_USERNAME`/`SEEDING_PASSWORD` (admin/password123) are intentionally documented in the repo (guides, seed fallback, "admin" appears in UI labels). Fixed via `SECRETS_SCAN_OMIT_KEYS = "SEEDING_PASSWORD,SEEDING_USERNAME"` in `netlify.toml [build.environment]` — the real secrets (`JWT_SECRET`, `NEONDB_CONNECTION_STRING`) are still scanned. If a different secret value ever appears in repo files, extend that list or remove the env var.
 
 Vercel `vercel.json` (if using Vercel for the frontend):
 ```json

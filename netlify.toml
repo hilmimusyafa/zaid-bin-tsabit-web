@@ -16,6 +16,11 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # Kredensial default (admin/password123) sengaja terdokumentasi publik di
+  # repo ini (guide/, braincore/, seed fallback) — bukan rahasia, jadi tidak
+  # perlu di-scan. Kunci yang benar-benar rahasia (JWT_SECRET,
+  # NEONDB_CONNECTION_STRING) tetap di-scan.
+  SECRETS_SCAN_OMIT_KEYS = "SEEDING_PASSWORD,SEEDING_USERNAME"
 
 # SPA fallback: semua path tanpa file fisik dilayani index.html
 # (dibutuhkan untuk deep-link seperti /admin/berita, /kabar/berita/x)

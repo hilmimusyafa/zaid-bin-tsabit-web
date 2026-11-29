@@ -195,7 +195,7 @@ Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 - [ ] The **`netlify.toml` file is already in the repo** (it configures the build, the `dist` folder, view redirects, and caching) — nothing to create manually. Netlify reads it automatically.
 - [ ] ⚠️ **If this Netlify site was previously the Next.js version**: remove the old plugin via **Site configuration → Build & deploy → Plugins** → remove **@netlify/plugin-nextjs** (this plugin is what causes the ".next does not exist" build error).
 - [ ] Push the repo to GitHub → log in to https://app.netlify.com → **Add new site** → **Import an existing project** → pick the repo → **Deploy** (configuration is read automatically from `netlify.toml`)
-- [ ] **Environment variables** (Site configuration → Environment variables): set `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_VERSION=20` is already set in `netlify.toml`; all are required at build time)
+- [ ] **Environment variables** (Site configuration → Environment variables): set `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_VERSION=20` and `SECRETS_SCAN_OMIT_KEYS` are already set in `netlify.toml`; all are required at build time)
 - [ ] **Clear cache and deploy site** (Deploy menu) so the variables take effect
 - [ ] **Connect the API** (Site configuration → Redirects → Add redirect):
 
@@ -256,6 +256,7 @@ Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 | New domain "not found" / SSL error | DNS not propagated yet | Wait up to 24 hours; match the records Render asked for |
 | Everything broken after a code change | Broken code change | Check Render logs; if needed **Rollback** (old deploy menu) |
 | Netlify deploy fails: `@netlify/plugin-nextjs` | The Netlify site previously deployed the Next.js version | Remove the plugin in **Site configuration → Plugins**; if you can't find it: create a **new Netlify site** from the repo (clean auto-config, ~2 minutes) and delete the old one |
+| Netlify deploy fails: "Secrets scanning found secrets" | The scanner detects the `SEEDING_USERNAME`/`SEEDING_PASSWORD` values (admin/password123), which are intentionally public in the guides & code as default credentials | Already fixed via `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml` — redeploy. Real secrets (JWT_SECRET, DB connection) remain scanned |
 
 > Quick health check: open `https://your-site-address/api/auth/session` → if it prints `null`, the API and database are alive. Deeper diagnosis steps are in `braincore/CONTEXT.md`.
 
