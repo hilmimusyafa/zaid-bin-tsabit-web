@@ -1,7 +1,5 @@
-"use client";
-
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '../link/link';
+import { useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import { Button, ButtonLink } from '../button/button';
 
@@ -21,7 +19,7 @@ interface NavItem {
 }
 
 export function Navbar({ linkPendaftaran = '#' }: NavbarProps) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);

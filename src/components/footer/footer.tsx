@@ -1,10 +1,14 @@
-import React from 'react';
-import Link from 'next/link';
-import { getLinkSettings } from '../../actions/settings';
+import Link from '../link/link';
 import { ButtonLink } from '../button/button';
 
-export async function Footer() {
-    const { linkBrosur, linkPendaftaran } = await getLinkSettings();
+interface FooterProps {
+    linkBrosur: string;
+    linkPendaftaran: string;
+}
+
+// Sebelumnya async server component yang memanggil getLinkSettings();
+// kini menerima link dari App (yang memuatnya via /api/settings/links).
+export function Footer({ linkBrosur, linkPendaftaran }: FooterProps) {
 
     return (
         <footer className="w-full font-sans">

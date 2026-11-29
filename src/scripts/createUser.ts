@@ -20,8 +20,8 @@ async function createUser(username: string, password: string) {
         RETURNING id, username;
         `;
         console.log('✅ User berhasil dibuat:', result[0]);
-    } catch (error: any) {
-        if (error.message.includes('duplicate key')) {
+    } catch (error) {
+        if (error instanceof Error && error.message.includes('duplicate key')) {
             console.error('❌ Gagal: Username sudah digunakan.');
         } else {
             console.error('❌ Error database:', error);

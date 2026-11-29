@@ -62,6 +62,8 @@ export function PhotoPlaceholder({
         <img
             src={image}
             alt={alt}
+            loading="lazy"
+            decoding="async"
             className={`w-full object-cover object-center ${flush ? "" : "rounded-lg"} ${sizeClass} ${className}`}
         />
     );
@@ -78,6 +80,8 @@ export function PageHero({
             <img
                 src={image}
                 alt={title}
+                fetchPriority="high"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover object-center"
             />
 

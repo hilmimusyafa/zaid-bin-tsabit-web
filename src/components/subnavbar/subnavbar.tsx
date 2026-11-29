@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "../link/link";
+import { useLocation } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 
 export interface SubNavTab {
@@ -66,7 +64,7 @@ export default function SubNavbar({
   tabs,
   ariaLabel = "Sub Navigasi",
 }: SubNavbarProps) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

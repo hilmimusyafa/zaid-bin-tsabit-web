@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 
 interface GradientBannerProps {
@@ -7,7 +6,6 @@ interface GradientBannerProps {
     imageAlt: string;
     imageWidth?: number;
     imageHeight?: number;
-    imageSizes?: string;
     imageHeightClass?: string;
     containerClassName?: string;
     showBottomSpace?: boolean;
@@ -20,7 +18,6 @@ export function GradientBanner({
     imageAlt,
     imageWidth = 6000,
     imageHeight = 4000,
-    imageSizes = "(min-width: 1024px) 50vw, 100vw",
     imageHeightClass = "h-[260px] sm:h-[320px] lg:h-[370px]",
     containerClassName = "lg:grid-cols-2 lg:gap-16",
     showBottomSpace = false,
@@ -35,12 +32,13 @@ export function GradientBanner({
                     </div>
 
                     <div className="-mb-20 overflow-hidden rounded-2xl bg-slate-200 shadow-[0_18px_50px_rgba(2,25,58,0.22)] md:-mb-24 lg:-my-24">
-                        <Image
+                        <img
+                            loading="lazy"
+                            decoding="async"
                             src={imageSrc}
                             alt={imageAlt}
                             width={imageWidth}
                             height={imageHeight}
-                            sizes={imageSizes}
                             className={`w-full object-cover ${imageHeightClass}`}
                         />
                     </div>

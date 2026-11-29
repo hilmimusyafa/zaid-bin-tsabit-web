@@ -19,6 +19,13 @@
 
 # production
 /build
+/dist
+
+# server cache (proxy gambar galeri)
+server/.cache/
+
+# ZCode local
+.zcode/
 
 # misc
 .DS_Store

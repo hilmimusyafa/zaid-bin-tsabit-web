@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 interface FeatureCardProps {
     title: string;
     description: string;
@@ -28,12 +26,12 @@ export function FeatureCard({
         return (
             <article className={`group relative flex flex-col overflow-hidden rounded-2xl ${borderClass} bg-white shadow-sm transition-shadow hover:shadow-md ${className}`}>
                 <div className="relative h-48 w-full overflow-hidden bg-[var(--foreground)]/10">
-                    <Image
+                    <img
+                        loading="lazy"
+                        decoding="async"
                         src={image}
                         alt={title}
-                        fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                     <span
                         aria-hidden="true"

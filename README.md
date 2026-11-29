@@ -1,51 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Website KOBER & TK IT Zaid bin Tsabit Bandung — React + Vite SPA dengan Express API.
+
+## 📚 Dokumentasi
+
+| File | Untuk siapa | Isi |
+|---|---|---|
+| [`guide/ID-id.md`](guide/ID-id.md) | Admin non-IT (Bahasa Indonesia) | Panduan deploy lengkap: GitHub → Neon → Render → domain → env vars, plus alternatif Netlify/Vercel |
+| [`guide/EN-us.md`](guide/EN-us.md) | Non-IT admin (English) | Same handbook in English |
+| [`braincore/CONTEXT.md`](braincore/CONTEXT.md) | AI assistant | Fact-sheet repo + diagnosa + prosedur darurat — lampirkan file ini ke AI saat butuh bantuan |
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Vite (frontend): http://localhost:5173
+- Express API: http://localhost:3000 (Vite mem-proxy `/api` ke port ini)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Variabel environment dibaca dari `.env.local` / `.env` (lihat `.env.example`):
+`NEONDB_CONNECTION_STRING`, `JWT_SECRET`, serta `SEEDING_USERNAME` / `SEEDING_PASSWORD` untuk akun admin awal.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Production
 
-## Learn More
+```bash
+pnpm build   # menjalankan db:seed (prebuild), lalu vite build ke dist/
+pnpm start   # satu proses Node: menyajikan dist/ + API
+```
 
-To learn more about Next.js, take a look at the following resources:
+## First Deploy (Admin Non-IT)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Tidak ada langkah database manual. Saat `pnpm build` (dan juga saat `pnpm start`):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- tabel `settings`, `users`, dan `berita` dibuat bila belum ada;
+- settings default (`GDRIVE_LINK`, `LINK_BROSUR`, `LINK_PENDAFTARAN`, `SCRIPT_GALLERY`) disiapkan;
+- **akun admin default dibuat otomatis** jika belum ada user sama sekali, dengan
+  kredensial dari `SEEDING_USERNAME` / `SEEDING_PASSWORD` (default: `admin` / `password123`).
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Proses ini idempotent: tidak pernah menimpa data atau user yang sudah ada.
+Setelah login pertama, ganti password lewat **Admin → Akses Admin → Edit**.
 
 ## Database Seeding
 
-Ensure the `NEONDB_CONNECTION_STRING` environment variable is present in the deployment environment. Each `pnpm build` will first run `pnpm db:seed` to:
+Setiap `pnpm build` menjalankan `pnpm db:seed` terlebih dahulu untuk:
 
-- create the `settings` table if it doesn't already exist; and
-- ensure the `GDRIVE_LINK`, `LINK_BROSUR`, `LINK_PENDAFTARAN`, and
+- membuat tabel `settings`, `users`, dan `berita` bila belum ada; dan
+- memastikan setting `GDRIVE_LINK`, `LINK_BROSUR`, `LINK_PENDAFTARAN`, `SCRIPT_GALLERY` tersedia.
 
-`SCRIPT_GALLERY` settings are present.
-
-The seed is idempotent and does not overwrite existing settings. To run it manually:
+Seed bersifat idempotent dan tidak menimpa nilai yang sudah ada. Menambah user admin baru:
 
 ```bash
-pnpm db:seed
+npx tsx src/scripts/createUser.ts <username> <password>
 ```
