@@ -255,6 +255,7 @@ Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 | Build gagal di Render, log menyebut `NEONDB_CONNECTION_STRING` atau `JWT_SECRET` | Variabel environment belum diisi saat build | Lengkapi Environment (Langkah 4) → **Manual Deploy** |
 | Domain baru "not found" / SSL error | DNS belum menyebar | Tunggu sampai 24 jam; cocokkan record dengan yang Render minta |
 | Semua error setelah ganti kode | Perubahan kode bermasalah | Lihat log Render; kalau perlu **Rollback** (menu deploy lama) |
+| Deploy Netlify gagal: `@netlify/plugin-nextjs` | Situs Netlify dulunya versi Next.js | Hapus plugin di **Site configuration → Plugins**; kalau sulit ditemukan: buat **situs Netlify baru** dari repo (konfigurasi otomatis bersih, ±2 menit) lalu hapus situs lama |
 
 > Alat cek cepat: buka `https://alamat-website/api/auth/session` → kalau muncul `null` berarti API dan database hidup. Lewat `braincore/CONTEXT.md` ada cara diagnosis lebih dalam.
 

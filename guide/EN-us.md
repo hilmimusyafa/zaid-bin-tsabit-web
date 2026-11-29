@@ -255,6 +255,7 @@ Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 | Build fails at Render, log mentions `NEONDB_CONNECTION_STRING` or `JWT_SECRET` | Environment variables missing at build time | Complete Environment (Step 4) → **Manual Deploy** |
 | New domain "not found" / SSL error | DNS not propagated yet | Wait up to 24 hours; match the records Render asked for |
 | Everything broken after a code change | Broken code change | Check Render logs; if needed **Rollback** (old deploy menu) |
+| Netlify deploy fails: `@netlify/plugin-nextjs` | The Netlify site previously deployed the Next.js version | Remove the plugin in **Site configuration → Plugins**; if you can't find it: create a **new Netlify site** from the repo (clean auto-config, ~2 minutes) and delete the old one |
 
 > Quick health check: open `https://your-site-address/api/auth/session` → if it prints `null`, the API and database are alive. Deeper diagnosis steps are in `braincore/CONTEXT.md`.
 
