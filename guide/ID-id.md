@@ -119,7 +119,7 @@ yang **sudah ada di repo** — tidak perlu membuat file atau layanan kedua.
 
 - [ ] Login https://app.netlify.com → **Add new site** → **Import an existing project** → GitHub → pilih repo `zaid-bin-tsabit-web`
 - [ ] Netlify membaca `netlify.toml` otomatis: Build command `corepack enable && pnpm install && pnpm build`, Publish directory `dist`
-- [ ] Sebelum deploy pertama: **Site configuration → Environment variables** → tambahkan semua baris ini:
+- [ ] Sebelum deploy pertama: **Site configuration → Environment variables** → tambahkan semua baris ini (penting: saat menyimpan, pastikan **scope** tiap variabel mencakup **Builds, Functions, dan Runtime** — kalau hanya Builds, API function tidak bisa membacanya):
 
 | Key | Value |
 |---|---|
@@ -225,6 +225,7 @@ Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 | Semua error setelah ganti kode | Perubahan kode bermasalah | Lihat log deploy di dashboard platform; kalau perlu **Rollback** (deploy lama di Netlify/Render) |
 | Deploy Netlify gagal: `@netlify/plugin-nextjs` | Situs Netlify dulunya versi Next.js | Hapus plugin di **Site configuration → Plugins**; kalau sulit ditemukan: buat **situs Netlify baru** dari repo (konfigurasi otomatis bersih, ±2 menit) lalu hapus situs lama |
 | Deploy Netlify gagal: "Secrets scanning found secrets" | Scanner mendeteksi nilai `SEEDING_USERNAME`/`SEEDING_PASSWORD` (admin/password123) yang memang ditulis publik di panduan & kode sebagai kredensial default | Sudah diperbaiki lewat `SECRETS_SCAN_OMIT_KEYS` di `netlify.toml` — deploy ulang. Kunci rahasia asli (JWT_SECRET, koneksi DB) tetap di-scan |
+| `/api/*` → **502** (admin balik ke login, berita kosong, tampilan normal) | Env var scope-nya hanya "Builds" — function tidak bisa membacanya saat runtime | **Site configuration → Environment variables** → edit tiap variabel → centang scope **Builds, Functions, Runtime** → deploy ulang. Function kini menampilkan pesan JSON yang jelas di `/api/auth/session` kalau env belum terbaca |
 
 > Alat cek cepat: buka `https://alamat-website/api/auth/session` → kalau muncul `null` berarti API dan database hidup. Lewat `braincore/CONTEXT.md` ada cara diagnosis lebih dalam.
 

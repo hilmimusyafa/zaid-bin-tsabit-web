@@ -119,7 +119,7 @@ which are **already in the repo** — no second service and no manual files.
 
 - [ ] Log in to https://app.netlify.com → **Add new site** → **Import an existing project** → GitHub → pick the repo `zaid-bin-tsabit-web`
 - [ ] Netlify reads `netlify.toml` automatically: Build command `corepack enable && pnpm install && pnpm build`, Publish directory `dist`
-- [ ] Before the first deploy: **Site configuration → Environment variables** → add all of these rows:
+- [ ] Before the first deploy: **Site configuration → Environment variables** → add all of these rows (important: when saving, make sure each variable's **scope** includes **Builds, Functions, and Runtime** — if it's Builds-only, the API function can't read them):
 
 | Key | Value |
 |---|---|
@@ -225,6 +225,7 @@ Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 | Everything broken after a code change | Broken code change | Check the deploy log in the platform dashboard; if needed **Rollback** (an old deploy in Netlify/Render) |
 | Netlify deploy fails: `@netlify/plugin-nextjs` | The Netlify site previously deployed the Next.js version | Remove the plugin in **Site configuration → Plugins**; if you can't find it: create a **new Netlify site** from the repo (clean auto-config, ~2 minutes) and delete the old one |
 | Netlify deploy fails: "Secrets scanning found secrets" | The scanner detects the `SEEDING_USERNAME`/`SEEDING_PASSWORD` values (admin/password123), which are intentionally public in the guides & code as default credentials | Already fixed via `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml` — redeploy. Real secrets (JWT_SECRET, DB connection) remain scanned |
+| `/api/*` → **502** (admin bounces to login, news empty, pages look fine) | Env vars scoped to "Builds" only — the function can't read them at runtime | **Site configuration → Environment variables** → edit each variable → check scopes **Builds, Functions, Runtime** → redeploy. The function now shows a clear JSON message at `/api/auth/session` if env is still unreadable |
 
 > Quick health check: open `https://your-site-address/api/auth/session` → if it prints `null`, the API and database are alive. Deeper diagnosis steps are in `braincore/CONTEXT.md`.
 

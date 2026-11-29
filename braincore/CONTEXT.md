@@ -164,6 +164,8 @@ Web Service → Build: `corepack enable && pnpm install && pnpm build` · Start:
 
 ⏱ Function timeouts: Netlify Functions default to 10s — `/api/gallery/validate` has a 15s upstream timeout, so on Netlify it may cut at ~10s on some plans (real validate calls finish in 2–5s). Vercel honors `maxDuration = 30`.
 
+⚠️ Netlify gotcha 3: **env var scopes**. Netlify environment variables have scopes (Builds / Functions / Runtime). If they are scoped to Builds only, the build-time seed works but the function crashes at runtime → every `/api/*` returns **502** while the static site looks fine. Fix: Site configuration → Environment variables → edit each variable → scopes must include ✅ Builds, ✅ Functions, ✅ Runtime → redeploy. The function entry (`netlify/functions/api.mts`) validates runtime env first and returns the missing keys as a JSON 500 at `/api/auth/session` — visible in the browser, no log access needed.
+
 Vercel `vercel.json` (if using Vercel for the frontend):
 ```json
 {
