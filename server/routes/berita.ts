@@ -1,15 +1,9 @@
-import { Router } from 'express';
+import { Hono } from 'hono';
 import { sql } from '../lib/db';
 import { getSession } from '../lib/auth';
 import type { BeritaItem } from '../../src/types/berita.type';
 
-const router = Router();
-
-function requireSessionMessage(res: import('express').Response): boolean {
-    // Pesan sama seperti action yang memanggil getSession()
-    res.status(401).json({ error: 'Sesi tidak valid. Silakan login ulang.' });
-    return false;
-}
+const app = new Hono();
 
 // Helper: generate slug dari judul (dari src/actions/berita.ts)
 function generateSlug(judul: string): string {
@@ -41,9 +35,9 @@ async function ensureUniqueSlug(baseSlug: string, excludeId?: number): Promise<s
 }
 
 // GET: Semua berita (admin) — ported dari getBeritaAll
-router.get('/all', async (req, res) => {
-    const session = await getSession(req);
-    if (!session) return requireSessionMessage(res);
+app.get('/all', async (c) => {
+    const session = await getSession(c);
+    if (!session) return c.json({ error: 'Sesi tidak valid. Silakan login ulang.' }, 401);
 
     try {
         const rows = await sql`
@@ -51,16 +45,16 @@ router.get('/all', async (req, res) => {
             FROM berita
             ORDER BY created_at DESC
         `;
-        return res.json(rows as unknown as BeritaItem[]);
+        return c.json(rows as unknown as BeritaItem[]);
     } catch (error) {
         console.error('Error fetching berita:', error);
-        return res.json([]);
+        return c.json([]);
     }
 });
 
 // GET: Berita published (publik) dengan limit — ported dari getBeritaPublished
-router.get('/published', async (req, res) => {
-    const limitParam = Number(req.query.limit);
+app.get('/published', async (c) => {
+    const limitParam = Number(c.req.query('limit'));
     const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 15;
 
     try {
@@ -71,16 +65,16 @@ router.get('/published', async (req, res) => {
             ORDER BY published_at DESC
             LIMIT ${limit}
         `;
-        return res.json(rows as unknown as BeritaItem[]);
+        return c.json(rows as unknown as BeritaItem[]);
     } catch (error) {
         console.error('Error fetching published berita:', error);
-        return res.json([]);
+        return c.json([]);
     }
 });
 
 // GET: Berita by slug (halaman detail) — ported dari getBeritaBySlug
-router.get('/:slug', async (req, res) => {
-    const slug = req.params.slug;
+app.get('/:slug', async (c) => {
+    const slug = c.req.param('slug');
 
     try {
         const rows = await sql`
@@ -88,26 +82,27 @@ router.get('/:slug', async (req, res) => {
             FROM berita
             WHERE slug = ${slug} AND published_at IS NOT NULL
         `;
-        if (rows.length === 0) return res.json(null);
-        return res.json(rows[0] as unknown as BeritaItem);
+        if (rows.length === 0) return c.json(null);
+        return c.json(rows[0] as unknown as BeritaItem);
     } catch (error) {
         console.error('Error fetching berita by slug:', error);
-        return res.json(null);
+        return c.json(null);
     }
 });
 
 // CREATE: Tambah berita baru — ported dari addBerita
-router.post('/', async (req, res) => {
-    const session = await getSession(req);
-    if (!session) return requireSessionMessage(res);
+app.post('/', async (c) => {
+    const session = await getSession(c);
+    if (!session) return c.json({ error: 'Sesi tidak valid. Silakan login ulang.' }, 401);
 
-    const judul = typeof req.body?.judul === 'string' ? req.body.judul : '';
-    const cover_image_link = (typeof req.body?.cover_image_link === 'string' && req.body.cover_image_link) || null;
-    const markdown_content = typeof req.body?.markdown_content === 'string' ? req.body.markdown_content : '';
-    const shouldPublish = req.body?.published === true || req.body?.published === 'true';
+    const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+    const judul = typeof body.judul === 'string' ? body.judul : '';
+    const cover_image_link = (typeof body.cover_image_link === 'string' && body.cover_image_link) || null;
+    const markdown_content = typeof body.markdown_content === 'string' ? body.markdown_content : '';
+    const shouldPublish = body.published === true || body.published === 'true';
 
     if (!judul || !markdown_content) {
-        return res.status(400).json({ error: 'Judul dan konten harus diisi.' });
+        return c.json({ error: 'Judul dan konten harus diisi.' }, 400);
     }
 
     try {
@@ -120,26 +115,27 @@ router.post('/', async (req, res) => {
             VALUES (${judul}, ${slug}, ${cover_image_link}, ${markdown_content}, ${published_at}, ${session.username})
         `;
 
-        return res.json({ success: true });
+        return c.json({ success: true });
     } catch (error) {
         console.error('Error adding berita:', error);
-        return res.status(500).json({ error: 'Terjadi kesalahan saat menambahkan berita.' });
+        return c.json({ error: 'Terjadi kesalahan saat menambahkan berita.' }, 500);
     }
 });
 
 // UPDATE: Edit berita — ported dari editBerita
-router.put('/:id', async (req, res) => {
-    const session = await getSession(req);
-    if (!session) return requireSessionMessage(res);
+app.put('/:id', async (c) => {
+    const session = await getSession(c);
+    if (!session) return c.json({ error: 'Sesi tidak valid. Silakan login ulang.' }, 401);
 
-    const id = parseInt(req.params.id);
-    const judul = typeof req.body?.judul === 'string' ? req.body.judul : '';
-    const cover_image_link = (typeof req.body?.cover_image_link === 'string' && req.body.cover_image_link) || null;
-    const markdown_content = typeof req.body?.markdown_content === 'string' ? req.body.markdown_content : '';
-    const shouldPublish = req.body?.published === true || req.body?.published === 'true';
+    const id = parseInt(c.req.param('id'));
+    const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+    const judul = typeof body.judul === 'string' ? body.judul : '';
+    const cover_image_link = (typeof body.cover_image_link === 'string' && body.cover_image_link) || null;
+    const markdown_content = typeof body.markdown_content === 'string' ? body.markdown_content : '';
+    const shouldPublish = body.published === true || body.published === 'true';
 
     if (!id || !judul || !markdown_content) {
-        return res.status(400).json({ error: 'Judul dan konten harus diisi.' });
+        return c.json({ error: 'Judul dan konten harus diisi.' }, 400);
     }
 
     try {
@@ -149,7 +145,7 @@ router.put('/:id', async (req, res) => {
         // Ambil data lama untuk cek status published
         const existing = await sql`SELECT published_at FROM berita WHERE id = ${id}`;
         if (existing.length === 0) {
-            return res.status(404).json({ error: 'Berita tidak ditemukan.' });
+            return c.json({ error: 'Berita tidak ditemukan.' }, 404);
         }
 
         let published_at = existing[0].published_at;
@@ -166,31 +162,31 @@ router.put('/:id', async (req, res) => {
             WHERE id = ${id}
         `;
 
-        return res.json({ success: true });
+        return c.json({ success: true });
     } catch (error) {
         console.error('Error editing berita:', error);
-        return res.status(500).json({ error: 'Terjadi kesalahan saat mengedit berita.' });
+        return c.json({ error: 'Terjadi kesalahan saat mengedit berita.' }, 500);
     }
 });
 
 // DELETE: Hapus berita — ported dari deleteBerita
-router.delete('/:id', async (req, res) => {
-    const session = await getSession(req);
-    if (!session) return requireSessionMessage(res);
+app.delete('/:id', async (c) => {
+    const session = await getSession(c);
+    if (!session) return c.json({ error: 'Sesi tidak valid. Silakan login ulang.' }, 401);
 
-    const id = parseInt(req.params.id);
+    const id = parseInt(c.req.param('id'));
 
     if (!id) {
-        return res.status(400).json({ error: 'ID berita tidak valid.' });
+        return c.json({ error: 'ID berita tidak valid.' }, 400);
     }
 
     try {
         await sql`DELETE FROM berita WHERE id = ${id}`;
-        return res.json({ success: true });
+        return c.json({ success: true });
     } catch (error) {
         console.error('Error deleting berita:', error);
-        return res.status(500).json({ error: 'Terjadi kesalahan saat menghapus berita.' });
+        return c.json({ error: 'Terjadi kesalahan saat menghapus berita.' }, 500);
     }
 });
 
-export default router;
+export default app;

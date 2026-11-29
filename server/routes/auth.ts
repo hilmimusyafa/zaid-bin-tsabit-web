@@ -1,53 +1,53 @@
-import { Router } from 'express';
+import { Hono } from 'hono';
 import bcrypt from 'bcryptjs';
 import { sql } from '../lib/db';
 import { createSession, destroySession, getSession } from '../lib/auth';
 
-const router = Router();
+const app = new Hono();
 
-// POST /api/auth/login — ported dari src/actions/auth.ts loginAction
-// redirect('/admin') pada versi lama digantikan navigate('/admin') di client.
-router.post('/login', async (req, res) => {
-    const username = typeof req.body?.username === 'string' ? req.body.username : '';
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+// POST /api/auth/login — redirect('/admin') pada versi lama digantikan navigate('/admin') di client.
+app.post('/login', async (c) => {
+    const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+    const username = typeof body.username === 'string' ? body.username : '';
+    const password = typeof body.password === 'string' ? body.password : '';
 
     if (!username || !password) {
-        return res.status(400).json({ error: 'Username dan password harus diisi.' });
+        return c.json({ error: 'Username dan password harus diisi.' }, 400);
     }
 
     try {
         const users = await sql`SELECT * FROM users WHERE username = ${username}`;
 
         if (users.length === 0) {
-            return res.status(401).json({ error: 'Username atau password salah.' });
+            return c.json({ error: 'Username atau password salah.' }, 401);
         }
 
         const user = users[0];
-        const isValidPassword = await bcrypt.compare(password, user.hashed_password);
+        const isValidPassword = await bcrypt.compare(password, user.hashed_password as string);
 
         if (!isValidPassword) {
-            return res.status(401).json({ error: 'Username atau password salah.' });
+            return c.json({ error: 'Username atau password salah.' }, 401);
         }
 
-        await createSession(res, user.id, user.username);
+        await createSession(c, user.id as number, user.username as string);
     } catch (error) {
         console.error('Login error:', error);
-        return res.status(500).json({ error: 'Terjadi kesalahan pada server.' });
+        return c.json({ error: 'Terjadi kesalahan pada server.' }, 500);
     }
 
-    return res.json({ success: true });
+    return c.json({ success: true });
 });
 
-// POST /api/auth/logout — ported dari src/actions/auth.ts logoutAction
-router.post('/logout', async (_req, res) => {
-    await destroySession(res);
-    return res.json({ success: true });
+// POST /api/auth/logout
+app.post('/logout', async (c) => {
+    await destroySession(c);
+    return c.json({ success: true });
 });
 
-// GET /api/auth/session — ported dari src/actions/users.ts checkSession
-router.get('/session', async (req, res) => {
-    const session = await getSession(req);
-    return res.json(session);
+// GET /api/auth/session — session atau null
+app.get('/session', async (c) => {
+    const session = await getSession(c);
+    return c.json(session);
 });
 
-export default router;
+export default app;

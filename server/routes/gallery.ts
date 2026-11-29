@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Hono } from 'hono';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getSession } from '../lib/auth';
@@ -8,28 +8,26 @@ import {
     extractGoogleDriveFolderId,
 } from '../../src/lib/gallery-url';
 
-const router = Router();
+const app = new Hono();
 
-// GET /api/gallery — ported dari pemanggilan getGallery() di src/app/kabar/galeri/page.tsx
-router.get('/', async (_req, res) => {
-    return res.json(await getGallery());
+// GET /api/gallery — ported dari pemanggilan getGallery() di halaman galeri
+app.get('/', async (c) => {
+    return c.json(await getGallery());
 });
 
 // ===== Proxy gambar Google Drive (solusi rate limit) =====
 //
-// Sebelumnya setiap pengunjung memuat gambar langsung dari Google
-// (drive.google.com/thumbnail -> 302 ke lh3.googleusercontent.com dengan
-// cache-control: no-store). Banyak foto x banyak pengunjung bisa kena rate
-// limit Google sehingga gambar tampil rusak.
-//
-// Kini browser memuat dari /api/gallery/image/<fileId>:
-//  - cache disk permanen di server (ID file Drive tidak berubah — foto yang
-//    diganti mendapat ID baru, jadi aman di-cache selamanya)
-//  - Cache-Control immutable: browser juga tidak minta ulang selama 30 hari
-//  - single-flight: banyak request bersamaan untuk foto yang sama hanya
-//    memicu satu fetch ke Google
+// Browser memuat gambar dari /api/gallery/image/<fileId>:
+//  - cache disk permanen (ID file Drive tidak berubah — foto yang diganti
+//    mendapat ID baru, jadi aman di-cache selamanya)
+//  - Cache-Control immutable 30 hari: browser tidak minta ulang
+//  - single-flight: request bersamaan untuk foto yang sama = satu fetch
 //  - batas 5 fetch paralel + retry dengan jeda saat Google menjawab 429/5xx
 //  - jika Google tetap gagal, fallback redirect ke URL Google langsung
+//
+// Serverless (Netlify/Vercel) tidak punya disk persisten → cache memakai
+// /tmp (tetap bertahan selama instance hang); browser cache tetap
+// pekerja utamanya.
 
 const DRIVE_ID_PATTERN = /^[A-Za-z0-9_-]{10,}$/;
 const IMAGE_CACHE_CONTROL = 'public, max-age=2592000, immutable'; // 30 hari
@@ -37,7 +35,12 @@ const UPSTREAM_CONCURRENCY = 5;
 const UPSTREAM_RETRIES = 3;
 const NEGATIVE_CACHE_TTL_MS = 60 * 60 * 1000;
 
-const IMAGE_CACHE_DIR = path.join(__dirname, '..', '.cache', 'gallery-images');
+const isServerless = Boolean(process.env.VERCEL || process.env.NETLIFY);
+const IMAGE_CACHE_DIR =
+    process.env.IMAGE_CACHE_DIR ||
+    (isServerless
+        ? '/tmp/zbt-gallery-images'
+        : path.join(process.cwd(), 'server', '.cache', 'gallery-images'));
 fs.mkdirSync(IMAGE_CACHE_DIR, { recursive: true });
 
 interface CachedImageMeta {
@@ -120,31 +123,32 @@ async function fetchDriveImage(fileId: string): Promise<Buffer> {
 }
 
 // GET /api/gallery/image/:fileId
-router.get('/image/:fileId', async (req, res) => {
-    const { fileId } = req.params;
+app.get('/image/:fileId', async (c) => {
+    const fileId = c.req.param('fileId');
 
     if (!DRIVE_ID_PATTERN.test(fileId)) {
-        return res.status(400).json({ error: 'ID file tidak valid.' });
+        return c.json({ error: 'ID file tidak valid.' }, 400);
     }
 
     const etag = `"${fileId}-v1"`;
-    if (req.headers['if-none-match'] === etag) {
-        res.setHeader('Cache-Control', IMAGE_CACHE_CONTROL);
-        return res.status(304).end();
+    if (c.req.header('If-None-Match') === etag) {
+        c.header('Cache-Control', IMAGE_CACHE_CONTROL);
+        return c.body(null, 304);
     }
 
     const paths = cachedPaths(fileId);
 
     try {
         let buffer: Buffer;
+        let cacheHit: boolean;
 
         if (fs.existsSync(paths.data) && fs.existsSync(paths.meta)) {
             buffer = fs.readFileSync(paths.data);
-            res.setHeader('X-Gallery-Cache', 'HIT');
+            cacheHit = true;
         } else {
             const negativeUntil = negativeCache.get(fileId);
             if (negativeUntil && Date.now() < negativeUntil) {
-                return res.redirect(302, driveFallbackUrl(fileId));
+                return c.redirect(driveFallbackUrl(fileId), 302);
             }
 
             buffer = await withUpstreamSlot(() => {
@@ -154,14 +158,16 @@ router.get('/image/:fileId', async (req, res) => {
                 inflight.set(fileId, promise);
                 return promise;
             });
-            res.setHeader('X-Gallery-Cache', 'MISS');
+            cacheHit = false;
         }
 
         const meta = JSON.parse(fs.readFileSync(paths.meta, 'utf8')) as CachedImageMeta;
-        res.setHeader('Cache-Control', IMAGE_CACHE_CONTROL);
-        res.setHeader('ETag', etag);
-        res.setHeader('Content-Type', meta.contentType);
-        return res.send(buffer);
+        return c.body(new Uint8Array(buffer), 200, {
+            'Cache-Control': IMAGE_CACHE_CONTROL,
+            ETag: etag,
+            'Content-Type': meta.contentType,
+            'X-Gallery-Cache': cacheHit ? 'HIT' : 'MISS',
+        });
     } catch (error) {
         const status = (error as { status?: number }).status;
         if (status === 404) {
@@ -170,7 +176,7 @@ router.get('/image/:fileId', async (req, res) => {
             console.error('Gallery image proxy error:', error);
         }
         // Fallback: biarkan browser mencoba langsung ke Google.
-        return res.redirect(302, driveFallbackUrl(fileId));
+        return c.redirect(driveFallbackUrl(fileId), 302);
     }
 });
 
@@ -187,38 +193,31 @@ interface ValidationPayload {
   };
 }
 
-// POST /api/gallery/validate — ported dari src/app/api/gallery/validate/route.ts
-router.post('/validate', async (req, res) => {
-  const session = await getSession(req);
+// POST /api/gallery/validate — ported dari route handler Netlify-era sebelumnya
+app.post('/validate', async (c) => {
+  const session = await getSession(c);
   if (!session) {
-    return res.status(401).json(
-      { success: false, message: "Sesi tidak valid. Silakan login ulang." },
-    );
+    return c.json({ success: false, message: 'Sesi tidak valid. Silakan login ulang.' }, 401);
   }
 
-  const body = (req.body ?? {}) as { gdriveLink?: unknown; scriptGallery?: unknown };
+  const body = (await c.req.json<Record<string, unknown>>().catch(() => ({}))) as Record<string, unknown>;
 
   const gdriveLink =
-    typeof body.gdriveLink === "string" ? body.gdriveLink.trim() : "";
+    typeof body.gdriveLink === 'string' ? body.gdriveLink.trim() : '';
   const scriptGallery =
-    typeof body.scriptGallery === "string" ? body.scriptGallery.trim() : "";
+    typeof body.scriptGallery === 'string' ? body.scriptGallery.trim() : '';
   const expectedFolderId = extractGoogleDriveFolderId(gdriveLink);
   const validationUrl = createGalleryValidationUrl(scriptGallery);
 
   if (!expectedFolderId) {
-    return res.status(400).json(
-      { success: false, message: "Link folder Google Drive tidak valid." },
-    );
+    return c.json({ success: false, message: 'Link folder Google Drive tidak valid.' }, 400);
   }
 
   if (!validationUrl) {
-    return res.status(400).json(
-      {
-        success: false,
-        message:
-          "Gunakan URL Web app Google Apps Script yang berakhiran /exec.",
-      },
-    );
+    return c.json({
+      success: false,
+      message: 'Gunakan URL Web app Google Apps Script yang berakhiran /exec.',
+    }, 400);
   }
 
   const controller = new AbortController();
@@ -226,17 +225,15 @@ router.post('/validate', async (req, res) => {
 
   try {
     const response = await fetch(validationUrl, {
-      redirect: "follow",
+      redirect: 'follow',
       signal: controller.signal,
     });
 
     if (!response.ok) {
-      return res.status(502).json(
-        {
-          success: false,
-          message: `Apps Script merespons dengan status HTTP ${response.status}.`,
-        },
-      );
+      return c.json({
+        success: false,
+        message: `Apps Script merespons dengan status HTTP ${response.status}.`,
+      }, 502);
     }
 
     let payload: ValidationPayload;
@@ -244,48 +241,37 @@ router.post('/validate', async (req, res) => {
     try {
       payload = (await response.json()) as ValidationPayload;
     } catch {
-      return res.status(502).json(
-        {
-          success: false,
-          message:
-            "Respons bukan JSON yang valid. Pastikan deployment dapat diakses oleh Anyone.",
-        },
-      );
+      return c.json({
+        success: false,
+        message: 'Respons bukan JSON yang valid. Pastikan deployment dapat diakses oleh Anyone.',
+      }, 502);
     }
 
     if (
-      payload.service !== "zaid-bin-tsabit-gallery" ||
-      payload.route !== "validate"
+      payload.service !== 'zaid-bin-tsabit-gallery' ||
+      payload.route !== 'validate'
     ) {
-      return res.status(422).json(
-        {
-          success: false,
-          message:
-            "Respons tidak dikenali. Tempel kode terbaru lalu deploy sebagai versi baru.",
-        },
-      );
+      return c.json({
+        success: false,
+        message: 'Respons tidak dikenali. Tempel kode terbaru lalu deploy sebagai versi baru.',
+      }, 422);
     }
 
     if (!payload.success) {
-      return res.status(422).json(
-        {
-          success: false,
-          message: payload.message || "Apps Script tidak dapat mengakses folder.",
-        },
-      );
+      return c.json({
+        success: false,
+        message: payload.message || 'Apps Script tidak dapat mengakses folder.',
+      }, 422);
     }
 
     if (payload.data?.folderId !== expectedFolderId) {
-      return res.status(422).json(
-        {
-          success: false,
-          message:
-            "Apps Script terhubung, tetapi ID foldernya berbeda dari link Google Drive pada langkah 2.",
-        },
-      );
+      return c.json({
+        success: false,
+        message: 'Apps Script terhubung, tetapi ID foldernya berbeda dari link Google Drive pada langkah 2.',
+      }, 422);
     }
 
-    const folderName = payload.data.folderName || "folder galeri";
+    const folderName = payload.data.folderName || 'folder galeri';
     const totalYearFolders = payload.data.totalYearFolders ?? 0;
     const invalidFolders = Array.isArray(payload.data.invalidFolders)
       ? payload.data.invalidFolders
@@ -293,9 +279,9 @@ router.post('/validate', async (req, res) => {
     const warning =
       invalidFolders.length > 0
         ? ` ${invalidFolders.length} folder diabaikan karena namanya bukan format empat digit tahun.`
-        : "";
+        : '';
 
-    return res.json({
+    return c.json({
       success: true,
       message: `Koneksi aman dan sesuai ke “${folderName}” dengan ${totalYearFolders} folder tahun.${warning}`,
       details: {
@@ -307,19 +293,17 @@ router.post('/validate', async (req, res) => {
     });
   } catch (error) {
     const isTimeout =
-      error instanceof Error && error.name === "AbortError";
+      error instanceof Error && error.name === 'AbortError';
 
-    return res.status(502).json(
-      {
-        success: false,
-        message: isTimeout
-          ? "Apps Script tidak merespons dalam 15 detik."
-          : "Tidak dapat terhubung ke Apps Script.",
-      },
-    );
+    return c.json({
+      success: false,
+      message: isTimeout
+        ? 'Apps Script tidak merespons dalam 15 detik.'
+        : 'Tidak dapat terhubung ke Apps Script.',
+    }, 502);
   } finally {
     clearTimeout(timeout);
   }
 });
 
-export default router;
+export default app;

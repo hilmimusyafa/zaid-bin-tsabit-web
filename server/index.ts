@@ -1,82 +1,50 @@
 import './env';
 import path from 'node:path';
-import { existsSync } from 'node:fs';
-import express from 'express';
-import cookieParser from 'cookie-parser';
-import compression from 'compression';
-import authRoutes from './routes/auth';
-import beritaRoutes from './routes/berita';
-import settingsRoutes from './routes/settings';
-import usersRoutes from './routes/users';
-import galleryRoutes from './routes/gallery';
-import debugRoutes from './routes/debug';
+import { existsSync, readFileSync } from 'node:fs';
+import { serve } from '@hono/node-server';
+import { serveStatic } from '@hono/node-server/serve-static';
+import { createApp } from './app';
 import { sql } from './lib/db';
 import { seedDatabase } from './lib/seed';
 
-const app = express();
-app.disable('x-powered-by');
+// Entry Node (dipakai `pnpm dev`, `pnpm start`, dan deploy satu-server
+// seperti Render). Untuk Netlify/Vercel, API berjalan sebagai serverless
+// function — lihat netlify/functions/api.ts.
 
-app.use(compression());
-app.use(express.json());
-app.use(cookieParser());
+const app = createApp();
 
-// API
-app.use('/api/auth', authRoutes);
-app.use('/api/berita', beritaRoutes);
-app.use('/api/settings', settingsRoutes);
-app.use('/api/users', usersRoutes);
-app.use('/api/gallery', galleryRoutes);
-app.use('/api/debug', debugRoutes);
-
-// Endpoint /api yang tidak dikenal
-app.use('/api', (_req, res) => {
-    res.status(404).json({ error: 'Endpoint tidak ditemukan.' });
-});
-
-// Static SPA (hasil `pnpm build`) + fallback untuk deep-link client routing
-const distDir = path.join(__dirname, '..', 'dist');
+// Static (hasil `pnpm build`) + SPA fallback untuk deep-link client routing.
+// Tidak ada di serverless — platform menyajikan dist/ lewat CDN-nya.
+const distDir = path.join(process.cwd(), 'dist');
 if (existsSync(distDir)) {
-    // Vite meng-hash nama file di assets/, jadi aman di-cache permanen
-    app.use('/assets', express.static(path.join(distDir, 'assets'), {
-        immutable: true,
-        maxAge: '1y',
-    }));
-    // Gambar konten jarang berubah: cache browser 30 hari agar kunjungan
-    // berikutnya instan tanpa mengunduh ulang.
-    const imageCacheOptions = { immutable: true, maxAge: '30d' };
-    app.use('/modules', express.static(path.join(distDir, 'modules'), imageCacheOptions));
-    app.use('/logo', express.static(path.join(distDir, 'logo'), imageCacheOptions));
-    app.use(express.static(distDir, { index: false, maxAge: '1h' }));
-
-    app.use((req, res, next) => {
-        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-        if (req.path.startsWith('/api')) return next();
-        res.setHeader('Cache-Control', 'no-store');
-        res.sendFile(path.join(distDir, 'index.html'), (error) => {
-            if (error) next(error);
+    // Cache headers per jenis asset
+    const cacheRules: Array<[string, string]> = [
+        ['/assets/*', 'public, max-age=31536000, immutable'], // Vite meng-hash nama file
+        ['/modules/*', 'public, max-age=2592000, immutable'],
+        ['/logo/*', 'public, max-age=2592000, immutable'],
+    ];
+    for (const [prefix, value] of cacheRules) {
+        app.use(prefix, async (c, next) => {
+            await next();
+            c.res.headers.set('Cache-Control', value);
         });
-    });
-}
-
-app.use((_req, res) => {
-    res.status(404).json({ error: 'Not found' });
-});
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    // Body JSON tidak valid, dll.
-    console.error('Server error:', err);
-    if (!res.headersSent) {
-        res.status(500).json({ error: 'Terjadi kesalahan pada server.' });
     }
-});
+
+    app.use('*', serveStatic({ root: './dist' }));
+
+    // Endpoint /api yang tidak dikenal → JSON 404 (bukan halaman SPA)
+    app.all('/api/*', (c) => c.json({ error: 'Endpoint tidak ditemukan.' }, 404));
+
+    // SPA fallback: semua path tanpa file fisik dilayani index.html
+    const indexHtml = readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    app.get('*', (c) => c.html(indexHtml));
+}
 
 const port = Number(process.env.PORT) || 3000;
 
 async function main() {
     // Seed otomatis saat server pertama kali dijalankan (idempotent):
-    // tabel, settings default, dan akun admin default dibuat bila belum ada —
-    // sehingga deploy pertama langsung siap login tanpa langkah manual.
+    // tabel, settings default, dan akun admin default dibuat bila belum ada.
     try {
         const result = await seedDatabase(sql);
         if (result.userCreated) {
@@ -88,8 +56,8 @@ async function main() {
         console.error('⚠️  Gagal seeding database saat startup:', error);
     }
 
-    app.listen(port, () => {
-        console.log(`Server berjalan di http://localhost:${port}`);
+    serve({ fetch: app.fetch, port }, (info) => {
+        console.log(`Server berjalan di http://localhost:${info.port}`);
     });
 }
 

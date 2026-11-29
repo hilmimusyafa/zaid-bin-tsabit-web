@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Hono } from 'hono';
 import { getSession } from '../lib/auth';
 import { sql } from '../lib/db';
 import { getLinkSettings, getGaleriSettings, saveGaleriSettings } from '../lib/settings';
@@ -8,28 +8,24 @@ import {
     isGoogleDriveFolderUrl,
 } from '../../src/lib/gallery-url';
 
-const router = Router();
-
-function requireSessionMessage(res: import('express').Response): boolean {
-    res.status(401).json({ error: 'Sesi tidak valid. Silakan login ulang.' });
-    return false;
-}
+const app = new Hono();
 
 // GET /api/settings/links — ported dari getLinkSettings
-router.get('/links', async (_req, res) => {
-    return res.json(await getLinkSettings());
+app.get('/links', async (c) => {
+    return c.json(await getLinkSettings());
 });
 
 // SAVE /api/settings/links — ported dari saveLinkSettingsAction
-router.post('/links', async (req, res) => {
-    const session = await getSession(req);
-    if (!session) return requireSessionMessage(res);
+app.post('/links', async (c) => {
+    const session = await getSession(c);
+    if (!session) return c.json({ error: 'Sesi tidak valid. Silakan login ulang.' }, 401);
 
-    const linkBrosur = typeof req.body?.LINK_BROSUR === 'string' ? req.body.LINK_BROSUR : '';
-    const linkPendaftaran = typeof req.body?.LINK_PENDAFTARAN === 'string' ? req.body.LINK_PENDAFTARAN : '';
+    const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+    const linkBrosur = typeof body.LINK_BROSUR === 'string' ? body.LINK_BROSUR : '';
+    const linkPendaftaran = typeof body.LINK_PENDAFTARAN === 'string' ? body.LINK_PENDAFTARAN : '';
 
     if (!linkBrosur || !linkPendaftaran) {
-        return res.status(400).json({ error: 'Link Brosur dan Link Pendaftaran harus diisi.' });
+        return c.json({ error: 'Link Brosur dan Link Pendaftaran harus diisi.' }, 400);
     }
 
     try {
@@ -43,48 +39,49 @@ router.post('/links', async (req, res) => {
         await upsertSetting('LINK_BROSUR', linkBrosur);
         await upsertSetting('LINK_PENDAFTARAN', linkPendaftaran);
 
-        return res.json({ success: true });
+        return c.json({ success: true });
     } catch (error) {
         console.error('Error saving link settings:', error);
-        return res.status(500).json({ error: 'Terjadi kesalahan saat menyimpan pengaturan link.' });
+        return c.json({ error: 'Terjadi kesalahan saat menyimpan pengaturan link.' }, 500);
     }
 });
 
 // GET /api/settings/gallery — ported dari getGaleriSettings
-router.get('/gallery', async (_req, res) => {
-    return res.json(await getGaleriSettings());
+app.get('/gallery', async (c) => {
+    return c.json(await getGaleriSettings());
 });
 
 // SAVE /api/settings/gallery — ported dari saveGaleriSettingsAction
-router.post('/gallery', async (req, res) => {
-    const session = await getSession(req);
-    if (!session) return requireSessionMessage(res);
+app.post('/gallery', async (c) => {
+    const session = await getSession(c);
+    if (!session) return c.json({ error: 'Sesi tidak valid. Silakan login ulang.' }, 401);
 
-    const gdriveLink = String(req.body?.GDRIVE_LINK || '').trim();
-    const scriptGallery = String(req.body?.SCRIPT_GALLERY || '').trim();
+    const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+    const gdriveLink = String(body.GDRIVE_LINK || '').trim();
+    const scriptGallery = String(body.SCRIPT_GALLERY || '').trim();
 
     if (!gdriveLink || !scriptGallery) {
-        return res.status(400).json({ error: 'Link folder Google Drive dan link Apps Script harus diisi.' });
+        return c.json({ error: 'Link folder Google Drive dan link Apps Script harus diisi.' }, 400);
     }
 
     if (!isGoogleDriveFolderUrl(gdriveLink)) {
-        return res.status(400).json({ error: 'Link folder Google Drive tidak valid.' });
+        return c.json({ error: 'Link folder Google Drive tidak valid.' }, 400);
     }
 
     if (!isAppsScriptWebAppUrl(scriptGallery)) {
-        return res.status(400).json({ error: 'Gunakan URL Web app Google Apps Script yang berakhiran /exec.' });
+        return c.json({ error: 'Gunakan URL Web app Google Apps Script yang berakhiran /exec.' }, 400);
     }
 
     try {
         await saveGaleriSettings(gdriveLink, scriptGallery);
         // Galeri mengambil SCRIPT_GALLERY terbaru; cache 5 menit tidak boleh
-        // menyimpan URL lama (setara Next yang me-revalidate /kabar/galeri).
+        // menyimpan URL lama.
         invalidateGalleryCache();
-        return res.json({ success: true });
+        return c.json({ success: true });
     } catch (error) {
         console.error('Error saving galeri settings:', error);
-        return res.status(500).json({ error: 'Terjadi kesalahan saat menyimpan pengaturan galeri.' });
+        return c.json({ error: 'Terjadi kesalahan saat menyimpan pengaturan galeri.' }, 500);
     }
 });
 
-export default router;
+export default app;

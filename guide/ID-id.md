@@ -14,10 +14,10 @@
 1. [Akun yang Perlu Dibuat](#1-akun-yang-perlu-dibuat)
 2. [Kode ke GitHub](#2-kode-ke-github)
 3. [Database di Neon](#3-database-di-neon)
-4. [Deploy Aplikasi di Render (utama)](#4-deploy-aplikasi-di-render-utama)
+4. [Deploy ke Netlify — frontend + API dalam satu deployment](#4-deploy-ke-netlify--frontend--api-dalam-satu-deployment)
 5. [Login Pertama + Ganti Password](#5-login-pertama--ganti-password)
 6. [Domain Sendiri (opsional)](#6-domain-sendiri-opsional)
-7. [Alternatif: Netlify / Vercel untuk tampilan](#7-alternatif-netlify--vercel-untuk-tampilan)
+7. [Alternatif: Vercel — atau Render (server tunggal)](#7-alternatif-vercel--atau-render-server-tunggal)
 8. [Update Website di Masa Depan](#8-update-website-di-masa-depan)
 9. [Troubleshooting Cepat](#9-troubleshooting-cepat)
 10. [Kebiasaan Keamanan](#10-kebiasaan-keamanan)
@@ -34,12 +34,12 @@ Website ini terdiri dari **2 bagian dalam 1 repo**:
 Pengunjung Browser
       │
       ▼
-┌─────────────────────────────┐
-│  1 satuan aplikasi (Render) │
-│  • Tampilan website (React) │
-│  • API + login (Express)    │
-│  • Proxy gambar galeri      │
-└──────────┬──────────────────┘
+┌──────────────────────────────────┐
+│  1 deployment Netlify            │
+│  • Tampilan website (React)      │
+│  • API + login (Hono function)   │
+│  • Proxy gambar galeri           │
+└──────────┬───────────────────────┘
            ▼
 ┌─────────────────────────────┐
 │  Database (Neon Postgres)   │
@@ -51,11 +51,11 @@ Pengunjung Browser
 |---|---|---|
 | **GitHub** | menyimpan kode website | ✅ gratis |
 | **Neon** (neon.tech) | database (berita, admin, pengaturan) | ✅ gratis |
-| **Render** (render.com) | menjalankan website + API | ✅ gratis (tidak dipakai ±15 menit → buka lagi 1–2 menit) / **$7/bulan** kalau ingin selalu cepat |
-| **Netlify / Vercel** *(opsional)* | alternatif tampilan yang selalu cepat | ✅ gratis |
+| **Netlify** (netlify.com) | menjalankan website + API dalam satu deployment | ✅ gratis |
+| **Vercel / Render** *(opsional)* | alternatif platform — repo yang sama, konfigurasi sudah siap | ✅ gratis |
 | **Domain** *(opsional)* | alamat web sendiri, mis. `zaidbintsabit.sch.id` | ±Rp150–250 ribu/tahun |
 
-> **Rekomendasi biaya nol:** Neon gratis + Render gratis + subdomain gratis dari Render (`nama.onrender.com`). Domain sendiri boleh menyusul kapan saja.
+> **Rekomendasi biaya nol:** Neon gratis + Netlify gratis + subdomain gratis (`nama.netlify.app`). Domain sendiri boleh menyusul kapan saja.
 
 ---
 
@@ -63,8 +63,8 @@ Pengunjung Browser
 
 - [ ] **Akun GitHub** — https://github.com/signup (pakai email yang aktif)
 - [ ] **Akun Neon** — https://neon.com/signup (pilih "Continue with GitHub" agar sekali login)
-- [ ] **Akun Render** — https://dashboard.render.com/register (pilih "Continue with GitHub")
-- [ ] *(Opsional)* **Akun Netlify** — https://app.netlify.com/signup atau **Vercel** — https://vercel.com/signup (keduanya juga "Continue with GitHub")
+- [ ] **Akun Netlify** — https://app.netlify.com/signup (pilih "Continue with GitHub")
+- [ ] *(Opsional — jalur alternatif Langkah 7)* **Akun Vercel** — https://vercel.com/signup · **Akun Render** — https://dashboard.render.com/register
 
 > 💡 Satu akun GitHub menghubungkan semuanya. Simpan password di tempat aman (catatan pribadi / password manager).
 
@@ -89,7 +89,7 @@ git remote add origin https://github.com/NAMA-ORG/zaid-bin-tsabit-web.git
 git push -u origin main
 ```
 
-> ⚠️ **Penting:** file `.env` **tidak boleh** ikut ke GitHub (sudah diabaikan otomatis oleh `.gitignore`). Password dan kunci diisi langsung di Render — bukan di kode.
+> ⚠️ **Penting:** file `.env` **tidak boleh** ikut ke GitHub (sudah diabaikan otomatis oleh `.gitignore`). Password dan kunci diisi langsung di dashboard layanan (Netlify/Render/Vercel) — bukan di kode.
 
 ---
 
@@ -111,29 +111,21 @@ Selesai — **tabel dan admin default dibuat otomatis** saat aplikasi pertama ka
 
 ---
 
-## 4. Deploy Aplikasi di Render (utama)
+## 4. Deploy ke Netlify — frontend + API dalam satu deployment
 
-- [ ] Login https://dashboard.render.com → tombol **New +** → **Web Service**
-- [ ] **Connect** repo GitHub `zaid-bin-tsabit-web` (izin akun GitHub saat diminta)
-- [ ] Isi form:
+Semua fitur (tampilan, login admin, berita, galeri) berjalan di **satu deployment Netlify**.
+API dijalankan sebagai Netlify Function lewat `netlify/functions/api.mts` dan `netlify.toml`
+yang **sudah ada di repo** — tidak perlu membuat file atau layanan kedua.
 
-| Kolom | Isi |
-|---|---|
-| Name | `zaid-bin-tsabit` (jadi alamat `zaid-bin-tsabit.onrender.com`) |
-| Language / Runtime | **Node** |
-| Branch | `main` |
-| Build Command | `corepack enable && pnpm install && pnpm build` |
-| Start Command | `pnpm start` |
-| Health Check Path | `/` |
-
-- [ ] Buka bagian **Environment** (masih di form yang sama) → **Add Environment Variable**, tambahkan **semua** baris ini satu per satu:
+- [ ] Login https://app.netlify.com → **Add new site** → **Import an existing project** → GitHub → pilih repo `zaid-bin-tsabit-web`
+- [ ] Netlify membaca `netlify.toml` otomatis: Build command `corepack enable && pnpm install && pnpm build`, Publish directory `dist`
+- [ ] Sebelum deploy pertama: **Site configuration → Environment variables** → tambahkan semua baris ini:
 
 | Key | Value |
 |---|---|
-| `NODE_VERSION` | `20` |
-| `NODE_ENV` | `production` |
 | `NEONDB_CONNECTION_STRING` | *(tempel connection string dari Langkah 3)* |
 | `JWT_SECRET` | *(lihat cara membuat di bawah)* |
+| `NODE_ENV` | `production` |
 | `SEEDING_USERNAME` | `admin` |
 | `SEEDING_PASSWORD` | `password123` |
 
@@ -143,13 +135,13 @@ Selesai — **tabel dan admin default dibuat otomatis** saat aplikasi pertama ka
 3. Salin hasilnya ke Value `JWT_SECRET`.
    Kalau random.org tidak bisa diakses: tulis saja 60+ karakter acak campuran huruf besar-kecil-angka.
 
-- [ ] Klik **Create Web Service** → tunggu build ±3–5 menit (log berjalan sendiri)
-- [ ] **Ciri berhasil:** di akhir log muncul `✅ Database siap (admin sudah ada...)` atau `✅ Akun admin default siap: admin`, lalu `Server berjalan di ...`
-- [ ] Buka alamat `https://zaid-bin-tsabit.onrender.com` → halaman muncul 🎉
+- [ ] **Deploys → Trigger deploy → Clear cache and deploy site** → tunggu ±2 menit
+- [ ] **Ciri berhasil:** log menunjukkan `✅ Seeding database selesai secara otomatis.` (database terhubung), `✓ built in ...`, dan tidak ada tulisan error
+- [ ] Buka alamat site (mis. `https://zaid-bin-tsabit.netlify.app`) → halaman muncul 🎉
+- [ ] Cek API: buka `https://alamat-site/api/auth/session` → muncul `null` = **frontend + API hidup dalam satu deployment** ✅
 
-> ✅ Otomatis saat deploy pertama: tabel database, pengaturan default, dan **akun admin** sudah dibuat. Tidak ada langkah database manual.
-
-> 💡 Mode gratis Render "tidur" setelah ±15 menit tidak ada pengunjung. Kunjungan pertama berikutnya menunggu 1–2 menit (tampil "spinning"). Upgrade $7/bulan membuatnya selalu siap.
+> ✅ Otomatis saat build pertama: tabel database, pengaturan default, dan **akun admin** dibuat. Tidak ada langkah database manual.
+> ⚠️ Jika deploy gagal: baca pesan errornya. Dua kasus yang sudah disiapkan solusinya ada di tabel [Troubleshooting (Langkah 9)](#9-troubleshooting-cepat).
 
 ---
 
@@ -173,61 +165,37 @@ Selesai — **tabel dan admin default dibuat otomatis** saat aplikasi pertama ka
 Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 
 - [ ] Beli domain di registrar Indonesia (mis. Niagahoster, Domainesia, Rumahweb) atau internasional (Namecheap, Cloudflare). Bayar per tahun.
-- [ ] Di dashboard Render → service **zaid-bin-tsabit** → **Settings** → **Custom Domains** → **Add Custom Domain** → ketik domain kamu
-- [ ] Render menampilkan **record DNS yang harus dibuat** (biasanya `CNAME` untuk `www` / subdomain, atau `A` record untuk domain utama). Ikuti persis tampilan di layar Render.
-- [ ] Buka panel DNS registrar → **Kelola DNS** → tambahkan record sesuai yang Render minta → simpan
-- [ ] Tunggu 5 menit – 24 jam (penyebaran DNS). Render otomatis memasang **HTTPS (SSL) gratis** setelah DNS aktif
+- [ ] Di dashboard Netlify → **Site configuration** → **Domains** → **Add a domain** → ketik domain kamu
+- [ ] Netlify menampilkan **record DNS yang harus dibuat** (biasanya `CNAME` untuk `www` / subdomain, atau instruksi `A` record untuk domain utama). Ikuti persis tampilan di layar Netlify.
+- [ ] Buka panel DNS registrar → **Kelola DNS** → tambahkan record sesuai yang Netlify minta → simpan
+- [ ] Tunggu 5 menit – 24 jam (penyebaran DNS). Netlify otomatis memasang **HTTPS (SSL) gratis** setelah DNS aktif
 - [ ] Selesai — website bisa dibuka lewat domain sendiri dengan gembok 🔒
 
 > 💡 Untuk Netlify/Vercel (Langkah 7), cara domain-nya sama: menu **Domain settings** di dashboard mereka → tambahkan domain → ikuti record DNS yang diminta.
 
 ---
 
-## 7. Alternatif: Netlify / Vercel untuk tampilan
+## 7. Alternatif: Vercel — atau Render (server tunggal)
 
-> **Kapan pilih ini:** jika ingin tampilan **selalu cepat** tanpa "tidur" (keterbatasan Render gratis).
-> **Yang perlu dipahami:** Netlify/Vercel hanya menjalankan **tampilan**. API/login tetap dijalankan di Render (Langkah 4) — Netlify/Vercel meneruskan panggilan `/api` ke sana secara otomatis.
+> Deploy di Netlify (Langkah 4) adalah jalur utama. Dua alternatif berikut memakai **repo yang sama** tanpa perubahan kode.
 
-### Persiapan (sekali)
-- [ ] Pastikan backend Render sudah jalan (Langkah 4) dan catat alamatnya, mis. `https://zaid-bin-tsabit.onrender.com`
+### Alternatif Vercel — frontend + API dalam satu deployment (seperti Netlify)
 
-### Opsi Netlify
-- [ ] File **`netlify.toml` sudah ada di repo** (mengatur build, folder `dist`, redirect tampilan, dan cache) — tidak perlu dibuat manual. Netlify akan membacanya otomatis.
-- [ ] ⚠️ **Jika situs Netlify ini dulunya versi Next.js**: hapus plugin lama lewat **Site configuration → Build & deploy → Plugins** → hapus **@netlify/plugin-nextjs** (plugin ini penyebab error build ".next does not exist").
-- [ ] Push repo ke GitHub → login https://app.netlify.com → **Add new site** → **Import an existing project** → pilih repo → **Deploy** (konfigurasi dibaca otomatis dari `netlify.toml`)
-- [ ] **Environment variables** (Site configuration → Environment variables): isi `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_VERSION=20` dan `SECRETS_SCAN_OMIT_KEYS` sudah diatur di `netlify.toml`; semua dibutuhkan saat build)
-- [ ] **Clear cache and deploy site** (menu Deploy) agar env terpakai
-- [ ] **Sambungkan API** (Site configuration → Redirects → Add redirect):
+- [ ] File `vercel.json` dan `api/[[...route]].ts` **sudah ada di repo** — konfigurasi otomatis.
+- [ ] Login https://vercel.com → **Add New Project** → import repo `zaid-bin-tsabit-web` → **Deploy**
+- [ ] **Settings → Environment Variables**: isi `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_ENV=production` otomatis di Vercel)
+- [ ] **Redeploy** agar env terpakai → cek `/api/auth/session` di alamat Vercel → muncul `null` ✅
 
-| Kolom | Isi |
-|---|---|
-| From | `/api/*` |
-| To | `https://NAMA-BACKEND.onrender.com/api/:splat` |
-| Status code | `200` (Rewrite) |
+### Alternatif Render — satu server Node (bukan serverless)
 
-> Ganti `NAMA-BACKEND` dengan alamat Render kamu (Langkah 4). Tanpa redirect ini, login/berita/galeri tidak berfungsi.
+- [ ] Login https://dashboard.render.com → **New +** → **Web Service** → connect repo
+- [ ] Build Command: `corepack enable && pnpm install && pnpm build` · Start Command: `pnpm start` · Health Check Path: `/`
+- [ ] **Environment**: `NODE_VERSION=20`, `NODE_ENV=production`, `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `SEEDING_USERNAME`, `SEEDING_PASSWORD`
+- [ ] Create Web Service → tunggu log `Server berjalan di ...`
+- [ ] Domain: Settings → Custom Domains
+- [ ] Keterbatasan: paket gratis Render "tidur" setelah ±15 menit tanpa pengunjung (kunjungan pertama menunggu 1–2 menit); $7/bulan membuatnya selalu siap
 
-### Opsi Vercel
-- [ ] Buat file `vercel.json` di folder paling atas repo:
-
-```json
-{
-  "rewrites": [
-    { "source": "/api/:path*", "destination": "https://NAMA-BACKEND-KAMU.onrender.com/api/:path*" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
-  ]
-}
-```
-
-- [ ] Push ke GitHub → login https://vercel.com → **Add New Project** → import repo → **Deploy**
-- [ ] **Settings → Environment Variables**: isi variabel yang sama seperti Netlify → **Redeploy**
-
-### Hasil akhir
-- Tampilan: Netlify/Vercel (cepat, selalu aktif) · API: Render · Database: Neon
-- Login admin & galeri tetap berfungsi karena `/api` diteruskan otomatis
-- Domain sendiri (Langkah 6) bisa dipasang di Netlify/Vercel, bukan di Render
-
-> ⚠️ Jangan pasang di dua tempat sekaligus untuk domain yang sama — pilih satu alamat resmi.
+> ⚠️ Pilih **satu** platform untuk alamat resmi website. Netlify (Langkah 4) dan Vercel punya hasil yang sama — pilih yang paling nyaman.
 
 ---
 
@@ -238,8 +206,8 @@ Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 
 **Ganti kode/tampilan (butuh yang paham sedikit teknis):**
 - [ ] Ubah di komputer → `git add . && git commit -m "deskripsi perubahan" && git push`
-- [ ] Render (dan Netlify/Vercel jika dipakai) **otomatis deploy ulang** saat push masuk
-- [ ] Cek log di dashboard Render sampai selesai
+- [ ] Netlify (atau platform yang dipakai) **otomatis deploy ulang** saat push masuk
+- [ ] Cek log di dashboard Netlify sampai selesai
 
 ---
 
@@ -247,14 +215,14 @@ Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 
 | Gejala | Kemungkinan penyebab | Solusi |
 |---|---|---|
-| Buka website → lama muncul / "spinning" | Render gratis tidur | Tunggu 1–2 menit, atau upgrade $7/bulan |
+| Buka website → lama muncul / "spinning" | Hanya jalur alternatif Render: layanan gratis tidur (di Netlify cold-start hanya ±1 detik) | Tunggu 1–2 menit; untuk jalur Render: upgrade $7/bulan |
 | Login: "Username atau password salah" | Password memang salah / user belum ada | Coba password baru; kalau lupa → darurat reset di `braincore/CONTEXT.md` |
 | Halaman admin terus balik ke login | Sesi kedaluwarsa (7 hari) | Login ulang; kalau berulang terus → cek `JWT_SECRET` sama di semua layanan |
-| Berita/galeri tidak muncul | Koneksi database | Cek `NEONDB_CONNECTION_STRING` di Render; lihat **Logs** di dashboard Render |
+| Berita/galeri tidak muncul | Koneksi database / API function | Cek `NEONDB_CONNECTION_STRING` di Environment variables; lihat **Logs** (Function log) di Netlify |
 | Foto galeri rusak/beberapa kosong | Folder Google Drive tidak dibagikan | Pastikan folder **Anyone with link – Viewer**; jalankan **Tes Koneksi** di Admin → Galeri |
-| Build gagal di Render, log menyebut `NEONDB_CONNECTION_STRING` atau `JWT_SECRET` | Variabel environment belum diisi saat build | Lengkapi Environment (Langkah 4) → **Manual Deploy** |
-| Domain baru "not found" / SSL error | DNS belum menyebar | Tunggu sampai 24 jam; cocokkan record dengan yang Render minta |
-| Semua error setelah ganti kode | Perubahan kode bermasalah | Lihat log Render; kalau perlu **Rollback** (menu deploy lama) |
+| Build gagal, log menyebut `NEONDB_CONNECTION_STRING` atau `JWT_SECRET` | Variabel environment belum diisi saat build | Lengkapi Environment variables (Langkah 4) → **Clear cache and deploy** |
+| Domain baru "not found" / SSL error | DNS belum menyebar | Tunggu sampai 24 jam; cocokkan record dengan yang Netlify minta |
+| Semua error setelah ganti kode | Perubahan kode bermasalah | Lihat log deploy di dashboard platform; kalau perlu **Rollback** (deploy lama di Netlify/Render) |
 | Deploy Netlify gagal: `@netlify/plugin-nextjs` | Situs Netlify dulunya versi Next.js | Hapus plugin di **Site configuration → Plugins**; kalau sulit ditemukan: buat **situs Netlify baru** dari repo (konfigurasi otomatis bersih, ±2 menit) lalu hapus situs lama |
 | Deploy Netlify gagal: "Secrets scanning found secrets" | Scanner mendeteksi nilai `SEEDING_USERNAME`/`SEEDING_PASSWORD` (admin/password123) yang memang ditulis publik di panduan & kode sebagai kredensial default | Sudah diperbaiki lewat `SECRETS_SCAN_OMIT_KEYS` di `netlify.toml` — deploy ulang. Kunci rahasia asli (JWT_SECRET, koneksi DB) tetap di-scan |
 
@@ -278,7 +246,7 @@ Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 |---|---|---|---|
 | `NEONDB_CONNECTION_STRING` | ✅ | Connection string dari Neon | Koneksi database |
 | `JWT_SECRET` | ✅ | 64 karakter acak (random.org) | Kunci sesi login admin |
-| `NODE_VERSION` | ✅ (Render/Netlify) | `20` | Versi Node saat build |
+| `NODE_VERSION` | ✅ (diatur via `netlify.toml`) | `20` | Versi Node saat build |
 | `NODE_ENV` | ✅ | `production` | Cookie login aman (HTTPS) |
 | `SEEDING_USERNAME` | opsional | `admin` | Nama admin pertama (bila DB kosong) |
 | `SEEDING_PASSWORD` | opsional | `password123` | Password admin pertama (bila DB kosong) |

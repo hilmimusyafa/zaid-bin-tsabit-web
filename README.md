@@ -1,10 +1,10 @@
-Website KOBER & TK IT Zaid bin Tsabit Bandung — React + Vite SPA dengan Express API.
+Website KOBER & TK IT Zaid bin Tsabit Bandung — React + Vite SPA dengan Hono API (frontend + API dalam satu deployment).
 
 ## 📚 Dokumentasi
 
 | File | Untuk siapa | Isi |
 |---|---|---|
-| [`guide/ID-id.md`](guide/ID-id.md) | Admin non-IT (Bahasa Indonesia) | Panduan deploy lengkap: GitHub → Neon → Render → domain → env vars, plus alternatif Netlify/Vercel |
+| [`guide/ID-id.md`](guide/ID-id.md) | Admin non-IT (Bahasa Indonesia) | Panduan deploy lengkap: GitHub → Neon → **Netlify (frontend + API satu deployment)** → domain → env vars, plus alternatif Vercel/Render |
 | [`guide/EN-us.md`](guide/EN-us.md) | Non-IT admin (English) | Same handbook in English |
 | [`braincore/CONTEXT.md`](braincore/CONTEXT.md) | AI assistant | Fact-sheet repo + diagnosa + prosedur darurat — lampirkan file ini ke AI saat butuh bantuan |
 

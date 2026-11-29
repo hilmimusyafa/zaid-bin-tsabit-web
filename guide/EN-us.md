@@ -14,10 +14,10 @@
 1. [Accounts You Need](#1-accounts-you-need)
 2. [Code into GitHub](#2-code-into-github)
 3. [Database on Neon](#3-database-on-neon)
-4. [Deploy the App on Render (main path)](#4-deploy-the-app-on-render-main-path)
+4. [Deploy to Netlify — frontend + API in one deployment](#4-deploy-to-netlify--frontend--api-in-one-deployment)
 5. [First Login + Change Password](#5-first-login--change-password)
 6. [Custom Domain (optional)](#6-custom-domain-optional)
-7. [Alternative: Netlify / Vercel for the frontend](#7-alternative-netlify--vercel-for-the-frontend)
+7. [Alternative: Vercel — or Render (single server)](#7-alternative-vercel--or-render-single-server)
 8. [Updating the Website Later](#8-updating-the-website-later)
 9. [Quick Troubleshooting](#9-quick-troubleshooting)
 10. [Security Habits](#10-security-habits)
@@ -63,8 +63,8 @@ Visitor's Browser
 
 - [ ] **GitHub account** — https://github.com/signup (use an active email)
 - [ ] **Neon account** — https://neon.com/signup (choose "Continue with GitHub" for one login)
-- [ ] **Render account** — https://dashboard.render.com/register (choose "Continue with GitHub")
-- [ ] *(Optional)* **Netlify** — https://app.netlify.com/signup or **Vercel** — https://vercel.com/signup (both also "Continue with GitHub")
+- [ ] **Netlify account** — https://app.netlify.com/signup (choose "Continue with GitHub")
+- [ ] *(Optional — alternative path, Step 7)* **Vercel** — https://vercel.com/signup · **Render** — https://dashboard.render.com/register
 
 > 💡 One GitHub account connects everything. Store passwords somewhere safe (personal notes / a password manager).
 
@@ -89,7 +89,7 @@ git remote add origin https://github.com/YOUR-ORG/zaid-bin-tsabit-web.git
 git push -u origin main
 ```
 
-> ⚠️ **Important:** the `.env` file must **never** go to GitHub (it is already ignored by `.gitignore`). Secrets are filled in directly at Render — not in the code.
+> ⚠️ **Important:** the `.env` file must **never** go to GitHub (it is already ignored by `.gitignore`). Secrets are filled in directly in the service dashboard (Netlify/Render/Vercel) — not in the code.
 
 ---
 
@@ -111,29 +111,21 @@ Done — **tables and the default admin account are created automatically** the 
 
 ---
 
-## 4. Deploy the App on Render (main path)
+## 4. Deploy to Netlify — frontend + API in one deployment
 
-- [ ] Log in to https://dashboard.render.com → **New +** → **Web Service**
-- [ ] **Connect** the GitHub repo `zaid-bin-tsabit-web` (grant GitHub access when asked)
-- [ ] Fill the form:
+Everything (pages, admin login, news, gallery) runs on **one Netlify deployment**.
+The API runs as a Netlify Function via `netlify/functions/api.mts` and `netlify.toml`,
+which are **already in the repo** — no second service and no manual files.
 
-| Field | Value |
-|---|---|
-| Name | `zaid-bin-tsabit` (becomes `zaid-bin-tsabit.onrender.com`) |
-| Language / Runtime | **Node** |
-| Branch | `main` |
-| Build Command | `corepack enable && pnpm install && pnpm build` |
-| Start Command | `pnpm start` |
-| Health Check Path | `/` |
-
-- [ ] Open the **Environment** section (same form) → **Add Environment Variable** — add **all** of these rows one by one:
+- [ ] Log in to https://app.netlify.com → **Add new site** → **Import an existing project** → GitHub → pick the repo `zaid-bin-tsabit-web`
+- [ ] Netlify reads `netlify.toml` automatically: Build command `corepack enable && pnpm install && pnpm build`, Publish directory `dist`
+- [ ] Before the first deploy: **Site configuration → Environment variables** → add all of these rows:
 
 | Key | Value |
 |---|---|
-| `NODE_VERSION` | `20` |
-| `NODE_ENV` | `production` |
 | `NEONDB_CONNECTION_STRING` | *(paste the connection string from Step 3)* |
 | `JWT_SECRET` | *(see how to create it below)* |
+| `NODE_ENV` | `production` |
 | `SEEDING_USERNAME` | `admin` |
 | `SEEDING_PASSWORD` | `password123` |
 
@@ -143,13 +135,13 @@ Done — **tables and the default admin account are created automatically** the 
 3. Copy the result into the `JWT_SECRET` value.
    If random.org is unavailable: just write 60+ random characters mixing upper/lowercase letters and numbers.
 
-- [ ] Click **Create Web Service** → wait ±3–5 minutes for the build (the log runs by itself)
-- [ ] **Success sign:** near the end of the log you see `✅ Database ready (admin already exists...)` or `✅ Default admin account ready: admin`, then `Server berjalan di ...`
-- [ ] Open `https://zaid-bin-tsabit.onrender.com` → the page appears 🎉
+- [ ] **Deploys → Trigger deploy → Clear cache and deploy site** → wait ±2 minutes
+- [ ] **Success sign:** the log shows `✅ Seeding database selesai secara otomatis.` (database connected), `✓ built in ...`, and no error lines
+- [ ] Open the site address (e.g. `https://zaid-bin-tsabit.netlify.app`) → the page appears 🎉
+- [ ] Check the API: open `https://your-site/api/auth/session` → it prints `null` = **frontend + API alive in one deployment** ✅
 
-> ✅ Automatic on first deploy: database tables, default settings, and the **admin account** are created. No manual database steps.
-
-> 💡 Render's free plan "sleeps" after ±15 minutes without visitors. The next visit waits 1–2 minutes (you'll see a spinner). The $7/month upgrade keeps it always ready.
+> ✅ Automatic on first build: database tables, default settings, and the **admin account** are created. No manual database steps.
+> ⚠️ If the deploy fails: read the error message. Two known cases already have solutions in the [Quick Troubleshooting table (Step 9)](#9-quick-troubleshooting).
 
 ---
 
@@ -173,61 +165,37 @@ Done — **tables and the default admin account are created automatically** the 
 Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 
 - [ ] Buy a domain at a registrar (Niagahoster, Domainesia, Rumahweb, Namecheap, Cloudflare). Paid yearly.
-- [ ] In the Render dashboard → service **zaid-bin-tsabit** → **Settings** → **Custom Domains** → **Add Custom Domain** → type your domain
-- [ ] Render shows **the exact DNS records to create** (usually a `CNAME` for `www`/subdomains, or an `A` record for the root domain). Follow exactly what Render displays.
-- [ ] Open your registrar's DNS panel → **Manage DNS** → add the record Render asked for → save
-- [ ] Wait 5 minutes – 24 hours (DNS propagation). Render automatically installs **free HTTPS (SSL)** once DNS is active
+- [ ] In the Netlify dashboard → **Site configuration** → **Domains** → **Add a domain** → type your domain
+- [ ] Netlify shows **the exact DNS records to create** (usually a `CNAME` for `www`/subdomains, or `A`-record instructions for the root domain). Follow exactly what Netlify displays.
+- [ ] Open your registrar's DNS panel → **Manage DNS** → add the record Netlify asked for → save
+- [ ] Wait 5 minutes – 24 hours (DNS propagation). Netlify automatically installs **free HTTPS (SSL)** once DNS is active
 - [ ] Done — the website opens on your own domain with the 🔒 padlock
 
 > 💡 For Netlify/Vercel (Step 7) the domain flow is the same: **Domain settings** in their dashboard → add domain → follow the DNS records they show.
 
 ---
 
-## 7. Alternative: Netlify / Vercel for the frontend
+## 7. Alternative: Vercel — or Render (single server)
 
-> **When to choose this:** if you want the frontend **always fast** with no "sleep" (Render's free-tier limitation).
-> **What to understand:** Netlify/Vercel only serve the **frontend**. The API/login still runs on Render (Step 4) — Netlify/Vercel automatically forwards `/api` calls there.
+> Deploy on Netlify (Step 4) is the main path. The two alternatives below use the **same repo** with no code changes.
 
-### Preparation (once)
-- [ ] Make sure the Render backend is running (Step 4) and note its address, e.g. `https://zaid-bin-tsabit.onrender.com`
+### Alternative Vercel — frontend + API in one deployment (like Netlify)
 
-### Option Netlify
-- [ ] The **`netlify.toml` file is already in the repo** (it configures the build, the `dist` folder, view redirects, and caching) — nothing to create manually. Netlify reads it automatically.
-- [ ] ⚠️ **If this Netlify site was previously the Next.js version**: remove the old plugin via **Site configuration → Build & deploy → Plugins** → remove **@netlify/plugin-nextjs** (this plugin is what causes the ".next does not exist" build error).
-- [ ] Push the repo to GitHub → log in to https://app.netlify.com → **Add new site** → **Import an existing project** → pick the repo → **Deploy** (configuration is read automatically from `netlify.toml`)
-- [ ] **Environment variables** (Site configuration → Environment variables): set `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_VERSION=20` and `SECRETS_SCAN_OMIT_KEYS` are already set in `netlify.toml`; all are required at build time)
-- [ ] **Clear cache and deploy site** (Deploy menu) so the variables take effect
-- [ ] **Connect the API** (Site configuration → Redirects → Add redirect):
+- [ ] The file `vercel.json` and the folder `api/` **are already in the repo** — configuration is automatic.
+- [ ] Log in to https://vercel.com → **Add New Project** → import the repo `zaid-bin-tsabit-web` → **Deploy**
+- [ ] **Settings → Environment Variables**: set `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_ENV=production` is automatic on Vercel)
+- [ ] **Redeploy** so the env takes effect → open `/api/auth/session` on the Vercel address → it prints `null` ✅
 
-| Field | Value |
-|---|---|
-| From | `/api/*` |
-| To | `https://YOUR-BACKEND.onrender.com/api/:splat` |
-| Status code | `200` (Rewrite) |
+### Alternative Render — one Node server (not serverless)
 
-> Replace `YOUR-BACKEND` with your Render address (Step 4). Without this redirect, login/news/gallery won't work.
+- [ ] Log in to https://dashboard.render.com → **New +** → **Web Service** → connect the repo
+- [ ] Build Command: `corepack enable && pnpm install && pnpm build` · Start Command: `pnpm start` · Health Check Path: `/`
+- [ ] **Environment**: `NODE_VERSION=20`, `NODE_ENV=production`, `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `SEEDING_USERNAME`, `SEEDING_PASSWORD`
+- [ ] Create Web Service → wait for the log `Server berjalan di ...`
+- [ ] Domain: Settings → Custom Domains
+- [ ] Limitation: Render's free tier sleeps after ~15 minutes without visitors (the first visitor waits 1–2 minutes); $7/month keeps it always ready
 
-### Option Vercel
-- [ ] Create a file `vercel.json` at the top level of the repo:
-
-```json
-{
-  "rewrites": [
-    { "source": "/api/:path*", "destination": "https://YOUR-BACKEND-NAME.onrender.com/api/:path*" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
-  ]
-}
-```
-
-- [ ] Push to GitHub → log in to https://vercel.com → **Add New Project** → import the repo → **Deploy**
-- [ ] **Settings → Environment Variables**: same variables as Netlify → **Redeploy**
-
-### Result
-- Frontend: Netlify/Vercel (fast, always on) · API: Render · Database: Neon
-- Admin login & gallery keep working because `/api` is forwarded automatically
-- The custom domain (Step 6) attaches to Netlify/Vercel instead of Render
-
-> ⚠️ Don't attach the same domain to two platforms — pick one official address.
+> ⚠️ Pick **one** platform for the website's official address. Netlify (Step 4) and Vercel give the same result — choose whichever is more comfortable.
 
 ---
 
@@ -238,8 +206,8 @@ Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 
 **Changing code/design (needs slight technical comfort):**
 - [ ] Edit on the computer → `git add . && git commit -m "describe the change" && git push`
-- [ ] Render (and Netlify/Vercel if used) **redeploys automatically** on push
-- [ ] Watch the log in the Render dashboard until it finishes
+- [ ] Netlify (or the platform you use) **redeploys automatically** on push
+- [ ] Watch the log in the Netlify dashboard until it finishes
 
 ---
 
@@ -247,14 +215,14 @@ Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Website takes long to appear / "spinning" | Render free tier asleep | Wait 1–2 minutes, or upgrade $7/month |
+| Website takes long to appear / "spinning" | Only the Render alternative path: free service sleeps (on Netlify a cold start takes ~1 second) | Wait 1–2 minutes; for the Render path: upgrade $7/month |
 | Login: "Username atau password salah" | Wrong password / user missing | Try your password; if forgotten → emergency reset in `braincore/CONTEXT.md` |
 | Admin page keeps bouncing back to login | Session expired (7 days) | Log in again; if it repeats constantly → check `JWT_SECRET` is identical on every service |
-| News/gallery empty | Database connection | Check `NEONDB_CONNECTION_STRING` at Render; view **Logs** in the Render dashboard |
+| News/gallery empty | Database / API function connection | Check `NEONDB_CONNECTION_STRING` in Environment variables; view **Logs** (function log) in Netlify |
 | Gallery photos broken / some missing | Google Drive folder not shared | Set the folder to **Anyone with link – Viewer**; run **Tes Koneksi** in Admin → Galeri |
-| Build fails at Render, log mentions `NEONDB_CONNECTION_STRING` or `JWT_SECRET` | Environment variables missing at build time | Complete Environment (Step 4) → **Manual Deploy** |
-| New domain "not found" / SSL error | DNS not propagated yet | Wait up to 24 hours; match the records Render asked for |
-| Everything broken after a code change | Broken code change | Check Render logs; if needed **Rollback** (old deploy menu) |
+| Build fails, log mentions `NEONDB_CONNECTION_STRING` or `JWT_SECRET` | Environment variables missing at build time | Complete Environment variables (Step 4) → **Clear cache and deploy** |
+| New domain "not found" / SSL error | DNS not propagated yet | Wait up to 24 hours; match the records Netlify asked for |
+| Everything broken after a code change | Broken code change | Check the deploy log in the platform dashboard; if needed **Rollback** (an old deploy in Netlify/Render) |
 | Netlify deploy fails: `@netlify/plugin-nextjs` | The Netlify site previously deployed the Next.js version | Remove the plugin in **Site configuration → Plugins**; if you can't find it: create a **new Netlify site** from the repo (clean auto-config, ~2 minutes) and delete the old one |
 | Netlify deploy fails: "Secrets scanning found secrets" | The scanner detects the `SEEDING_USERNAME`/`SEEDING_PASSWORD` values (admin/password123), which are intentionally public in the guides & code as default credentials | Already fixed via `SECRETS_SCAN_OMIT_KEYS` in `netlify.toml` — redeploy. Real secrets (JWT_SECRET, DB connection) remain scanned |
 
@@ -278,7 +246,7 @@ Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 |---|---|---|---|
 | `NEONDB_CONNECTION_STRING` | ✅ | Connection string from Neon | Database connection |
 | `JWT_SECRET` | ✅ | 64 random characters (random.org) | Admin session signing |
-| `NODE_VERSION` | ✅ (Render/Netlify) | `20` | Node version during build |
+| `NODE_VERSION` | ✅ (set via `netlify.toml`) | `20` | Node version during build |
 | `NODE_ENV` | ✅ | `production` | Secure login cookie (HTTPS) |
 | `SEEDING_USERNAME` | optional | `admin` | First admin's name (only if DB is empty) |
 | `SEEDING_PASSWORD` | optional | `password123` | First admin's password (only if DB is empty) |

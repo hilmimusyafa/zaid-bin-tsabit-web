@@ -1,11 +1,11 @@
-import { Router } from 'express';
+import { Hono } from 'hono';
 import { sql } from '../lib/db';
 import { getGallery } from '../lib/gallery';
 
-const router = Router();
+const app = new Hono();
 
-// GET /api/debug — ported dari src/app/api/debug/route.ts (endpoint diagnostik)
-router.get('/', async (_req, res) => {
+// GET /api/debug — endpoint diagnostik
+app.get('/', async (c) => {
     try {
         const rows = await sql`
             SELECT code, link
@@ -46,7 +46,7 @@ router.get('/', async (_req, res) => {
 
         const galleryOutput = await getGallery();
 
-        return res.json({
+        return c.json({
             settings: rows,
             url,
             fetchResult,
@@ -56,8 +56,8 @@ router.get('/', async (_req, res) => {
         });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
-        return res.status(500).json({ error: message });
+        return c.json({ error: message }, 500);
     }
 });
 
-export default router;
+export default app;

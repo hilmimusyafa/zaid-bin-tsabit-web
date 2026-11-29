@@ -19,7 +19,7 @@
 | Website | Public site + admin panel for **TK & Kober Zaid Bin Tsabit Bandung** (an early-childhood Islamic school in Bandung, Indonesia) |
 | Language of content | Indonesian |
 | Frontend | React 19 + Vite 7 SPA, Tailwind CSS v4 (`@tailwindcss/vite`), react-router-dom v7, DM Sans via @fontsource |
-| Backend | **Express 5** API run by **tsx** (`pnpm start` → `tsx server/index.ts`); serves both the built SPA (`dist/`) and `/api/*` in one process |
+| Backend | **Hono** API (`server/app.ts`) — one codebase, three entries: **Netlify Function** (`netlify/functions/api.mts`, `config.path = '/api/*'`), **Vercel Function** (`api/[[...route]].ts`, runtime nodejs, maxDuration 30), and a **Node server** (`@hono/node-server` via `pnpm start`) for local/Render. The SPA and the API deploy together on Netlify/Vercel |
 | Database | **Neon Postgres** via `@neondatabase/serverless` (HTTP driver, tagged-template `sql`) |
 | Auth | JWT (HS256, `jose`) in an httpOnly cookie `session`, 7-day expiry; password hashing bcryptjs (cost 10) |
 | Node requirement | Node 20 (set `NODE_VERSION=20` on hosts) |
@@ -29,15 +29,16 @@
 ## 2. Architecture
 
 ```
-Browser ── HTTPS ──► ONE Node process (Express, server/index.ts)
-                      ├─ serves dist/ (Vite SPA build) + public/ assets
-                      ├─ SPA fallback for deep links (non-/api GET)
-                      ├─ /api/*  (JSON API; all DB access lives here)
-                      └─ /api/gallery/image/:fileId  (Drive image proxy)
-                              │
-                              ▼
-                     Neon Postgres (settings, users, berita)
-                      + Google Apps Script web app (gallery source)
+Browser ── HTTPS ──► ONE deployment (Netlify primary / Vercel alternative)
+                      ├─ dist/ (Vite SPA build) served by the CDN
+                      ├─ SPA fallback for deep links (non-file GET)
+                      └─ /api/* → Hono app (server/app.ts) as a platform function
+                            ├─ JSON API; all DB access lives here
+                            └─ /api/gallery/image/:fileId (Drive image proxy, /tmp cache)
+                                  │
+                                  ▼
+                         Neon Postgres (settings, users, berita)
+                          + Google Apps Script web app (gallery source)
 ```
 
 - Frontend never touches the database — it calls `/api/*` via `src/lib/api.ts`.
@@ -50,8 +51,8 @@ Browser ── HTTPS ──► ONE Node process (Express, server/index.ts)
 ├─ index.html                SPA shell (lang=id, meta description)
 ├─ vite.config.ts            react + tailwindcss plugins, /api proxy → :3000 (dev)
 ├─ server/
-│  ├─ index.ts               Express app: /api routers, static dist, SPA fallback,
-│  │                         startup seeding, compression, cache headers
+│  ├─ app.ts                 createApp(): Hono app with all /api/* routes — shared by every entry
+│  ├─ index.ts               Node entry: @hono/node-server + static dist + SPA fallback + startup seeding
 │  ├─ env.ts                 loads .env.local then .env (same order as scripts)
 │  ├─ lib/
 │  │  ├─ db.ts               neon(process.env.NEONDB_CONNECTION_STRING)
@@ -80,6 +81,9 @@ Browser ── HTTPS ──► ONE Node process (Express, server/index.ts)
 │  └─ scripts/
 │     ├─ seedSettings.ts     CLI seed (env validation, exit(1) on missing) — runs via prebuild
 │     └─ createUser.ts       CLI: npx tsx src/scripts/createUser.ts <user> <pass>
+├─ api/[[...route]].ts        Vercel function entry (@hono/vercel, runtime nodejs, maxDuration 30)
+├─ netlify/functions/api.mts  Netlify function entry (@hono/netlify, config.path '/api/*')
+├─ netlify.toml · vercel.json platform configs (build, SPA fallback, cache headers)
 ├─ public/modules/            site images (resized per display context; hero.webp = original)
 ├─ guide/ID-id.md · EN-us.md  deployment handbook (non-IT admin)
 └─ braincore/CONTEXT.md       this file
@@ -145,15 +149,20 @@ SELECT code, link FROM settings;
 
 ## 8. Deployment Topologies
 
-**A. Single host — Render (recommended, zero code changes):**
-Web Service → Build: `corepack enable && pnpm install && pnpm build` · Start: `pnpm start` · Health: `/` · Env: see §5 (`NODE_VERSION=20`). Free tier sleeps after ~15 min idle (~1–2 min cold start). Custom domain + auto SSL in dashboard.
+**A. Netlify — frontend + API in ONE deployment (primary):**
+Import the repo → Netlify reads `netlify.toml` (build command, publish `dist`, SPA fallback `/* → /index.html 200`, cache headers `/assets/*` 1y + `/modules/*`/`/logo/*` 30d, `NODE_VERSION=20`, `SECRETS_SCAN_OMIT_KEYS`). Env vars required: `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_*`. `/api/*` is served by `netlify/functions/api.mts` (`@hono/netlify`, `config.path = '/api/*'`).
 
-**B. Netlify/Vercel frontend + Render backend:**
-`netlify.toml` is **committed in the repo root** — it sets build (`corepack enable && pnpm install && pnpm build`), publish `dist`, SPA fallback `/* → /index.html 200`, and cache headers (`/assets/*` 1y, `/modules/*` + `/logo/*` 30d), plus `NODE_VERSION=20`. The `/api/* → <render-app>/api/:splat` proxy redirect is added **via the Netlify UI** (Site configuration → Redirects, status 200 rewrite) because the backend URL is deployment-specific.
+**B. Vercel — same one-deployment model:**
+Import the repo → `vercel.json` (build command, output `dist`, SPA rewrite excluding `/api/`, cache headers) → `/api/*` served by `api/[[...route]].ts` (`@hono/vercel`, `runtime = 'nodejs'`, `maxDuration = 30`). Same env vars.
 
-⚠️ Netlify gotcha 1: a site that previously deployed the Next.js version has the `@netlify/plugin-nextjs` plugin and `.next` publish dir in UI settings — remove the plugin (Site configuration → Plugins) and let `netlify.toml` override the rest, or builds fail with ".next does not exist".
+**C. Single Node server — Render (alternative):**
+Web Service → Build: `corepack enable && pnpm install && pnpm build` · Start: `pnpm start` · Health: `/` · Env: see §5. Free tier sleeps after ~15 min idle (~1–2 min cold start). Persistent disk → gallery image cache in `server/.cache/` survives; on Netlify/Vercel the cache uses `/tmp` (per-instance) instead.
+
+⚠️ Netlify gotcha 1: a site that previously deployed the Next.js version has the `@netlify/plugin-nextjs` plugin and `.next` publish dir in UI settings — remove the plugin (Site configuration → Plugins) and let `netlify.toml` override the rest, or builds fail with ".next does not exist". (Or simply create a fresh Netlify site.)
 
 ⚠️ Netlify gotcha 2: secrets scanning fails the build with "Secrets scanning found secrets" because the values of `SEEDING_USERNAME`/`SEEDING_PASSWORD` (admin/password123) are intentionally documented in the repo (guides, seed fallback, "admin" appears in UI labels). Fixed via `SECRETS_SCAN_OMIT_KEYS = "SEEDING_PASSWORD,SEEDING_USERNAME"` in `netlify.toml [build.environment]` — the real secrets (`JWT_SECRET`, `NEONDB_CONNECTION_STRING`) are still scanned. If a different secret value ever appears in repo files, extend that list or remove the env var.
+
+⏱ Function timeouts: Netlify Functions default to 10s — `/api/gallery/validate` has a 15s upstream timeout, so on Netlify it may cut at ~10s on some plans (real validate calls finish in 2–5s). Vercel honors `maxDuration = 30`.
 
 Vercel `vercel.json` (if using Vercel for the frontend):
 ```json
@@ -196,7 +205,7 @@ Then log in with `admin` / `password123` and change the password in **Akses Admi
 
 1. `GET /api/auth/session` → `null` = API+DB reachable (auth state only).
 2. `GET /api/debug` → settings rows + Apps Script reachability + gallery output.
-3. Render **Logs** tab → look for `Seed`, `Gallery`, `Server error` lines.
+3. Platform **Logs** — Netlify: Deploys log + Functions log; Render: Logs tab. Look for `Seed`, `Gallery`, `Server error` lines.
 4. Neon SQL Editor → run §7 queries (users exist? berita rows? settings filled?).
 5. Frontend-only issue? Check the SPA served on deep links (`/admin/berita` returns index.html = server OK).
 
@@ -207,7 +216,7 @@ Then log in with `admin` / `password123` and change the password in **Akses Admi
 - Admin session expires after 7 days (by design).
 - News `slug`s are unique and regenerated from the title on edit.
 - Public pages fetch data client-side after mount (brief loading states are normal).
-- Gallery images are proxied and cached; deleting `server/.cache/gallery-images/` just forces re-download from Drive.
+- Gallery images are proxied and cached: disk cache is `server/.cache/gallery-images/` on Node/Render and `/tmp/zbt-gallery-images` on Netlify/Vercel (ephemeral per instance — harmless, the 30-day immutable browser cache does the heavy lifting).
 
 ## 13. How to Ask the AI (template)
 
@@ -229,4 +238,4 @@ Checklist before sending: ✅ this file attached · ✅ repo link · ✅ exact e
 
 ---
 
-*Braincore v1 · 27 November 2026 · Matches repo state: React 19 + Vite 7 + Express 5 + Neon, gallery Drive proxy, Render/Netlify/Vercel deployment guide in `guide/`.*
+*Braincore v2 · 29 November 2026 · Matches repo state: React 19 + Vite 7 + Hono API (Netlify Function / Vercel Function / Node) + Neon, gallery Drive proxy, one-deployment Netlify/Vercel guide in `guide/`.*

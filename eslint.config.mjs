@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
 export default defineConfig([
-    globalIgnores(["dist/**", "node_modules/**", ".next/**"]),
+    globalIgnores(["dist/**", "node_modules/**", ".next/**", "server/.cache/**"]),
     js.configs.recommended,
     ...tseslint.configs.recommended,
     {

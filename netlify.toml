@@ -1,14 +1,8 @@
-# Netlify — konfigurasi build untuk website (frontend) React + Vite ini.
-# File ini OTOMATIS menimpa pengaturan build di UI Netlify.
+# Netlify — konfigurasi deploy: frontend (React + Vite) + API (Hono
+# serverless function) dalam satu layanan, database Neon lewat env vars.
 #
 # PENTING: jika situs ini dulunya versi Next.js, hapus plugin lama lewat:
-#   Site configuration → Build & deploy → Plugins → hapus "@netlify/plugin-nextjs"
-#
-# Redirect /api ke backend (Render) ditambahkan lewat UI Netlify:
-#   Site configuration → Redirects → Add redirect
-#     From:   /api/*
-#     To:     https://NAMA-BACKEND.onrender.com/api/:splat
-#     Status: 200 (Rewrite)
+#   Site configuration → Plugins → hapus "@netlify/plugin-nextjs"
 
 [build]
   command = "corepack enable && pnpm install && pnpm build"
@@ -21,6 +15,11 @@
   # perlu di-scan. Kunci yang benar-benar rahasia (JWT_SECRET,
   # NEONDB_CONNECTION_STRING) tetap di-scan.
   SECRETS_SCAN_OMIT_KEYS = "SEEDING_PASSWORD,SEEDING_USERNAME"
+
+# API berjalan sebagai Netlify Function (netlify/functions/api.ts) —
+# frontend + API dalam satu deploy, database Neon lewat env vars.
+[functions]
+  directory = "netlify/functions"
 
 # SPA fallback: semua path tanpa file fisik dilayani index.html
 # (dibutuhkan untuk deep-link seperti /admin/berita, /kabar/berita/x)
