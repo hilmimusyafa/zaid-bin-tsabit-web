@@ -164,7 +164,9 @@ Web Service → Build: `corepack enable && pnpm install && pnpm build` · Start:
 
 ⏱ Function timeouts: Netlify Functions default to 10s — `/api/gallery/validate` has a 15s upstream timeout, so on Netlify it may cut at ~10s on some plans (real validate calls finish in 2–5s). Vercel honors `maxDuration = 30`.
 
-⚠️ Netlify gotcha 3: **env var scopes**. Netlify environment variables have scopes (Builds / Functions / Runtime). If they are scoped to Builds only, the build-time seed works but the function crashes at runtime → every `/api/*` returns **502** while the static site looks fine. Fix: Site configuration → Environment variables → edit each variable → scopes must include ✅ Builds, ✅ Functions, ✅ Runtime → redeploy. The function entry (`netlify/functions/api.mts`) validates runtime env first and returns the missing keys as a JSON 500 at `/api/auth/session` — visible in the browser, no log access needed.
+⚠️ Netlify gotcha 3: **read-only filesystem + module-load side effects**. The function runs from `/var/task` (read-only). Any `fs.mkdirSync`/write at module load on a repo-relative path crashes the whole function → every `/api/*` returns **502** while the static site looks fine. Actual incident (Nov 2026): the gallery image cache used `server/.cache/` — fixed by resolving a writable dir via a candidate chain (`IMAGE_CACHE_DIR` env → `cwd/server/.cache` → `/tmp/zbt-gallery-images`) in `server/routes/gallery.ts`. Rule: serverless code must only write under `/tmp`.
+
+Related check: env var **scopes** (Builds / Functions / Runtime) — if scoped to Builds only, the function can't read them at runtime. The function entry (`netlify/functions/api.mts`) validates runtime env first and returns the missing keys as a JSON 500 at `/api/auth/session` — visible in the browser, no log access needed. (Netlify gotcha 2's secrets-scan allowlist is separate.)
 
 Vercel `vercel.json` (if using Vercel for the frontend):
 ```json

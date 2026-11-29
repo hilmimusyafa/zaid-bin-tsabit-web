@@ -35,13 +35,28 @@ const UPSTREAM_CONCURRENCY = 5;
 const UPSTREAM_RETRIES = 3;
 const NEGATIVE_CACHE_TTL_MS = 60 * 60 * 1000;
 
-const isServerless = Boolean(process.env.VERCEL || process.env.NETLIFY);
-const IMAGE_CACHE_DIR =
-    process.env.IMAGE_CACHE_DIR ||
-    (isServerless
-        ? '/tmp/zbt-gallery-images'
-        : path.join(process.cwd(), 'server', '.cache', 'gallery-images'));
-fs.mkdirSync(IMAGE_CACHE_DIR, { recursive: true });
+// Serverless (Netlify/Vercel) memakai filesystem read-only untuk kode —
+// hanya /tmp yang bisa ditulis. Coba kandidat berurutan, pakai yang
+// pertama berhasil dibuat.
+function resolveImageCacheDir(): string {
+    const candidates: string[] = [];
+    if (process.env.IMAGE_CACHE_DIR) candidates.push(process.env.IMAGE_CACHE_DIR);
+    candidates.push(
+        path.join(process.cwd(), 'server', '.cache', 'gallery-images'), // Node/Render
+        '/tmp/zbt-gallery-images',                                       // serverless
+    );
+    for (const dir of candidates) {
+        try {
+            fs.mkdirSync(dir, { recursive: true });
+            return dir;
+        } catch {
+            // Read-only / gagal → coba kandidat berikutnya.
+        }
+    }
+    throw new Error('Tidak ada direktori cache gambar yang bisa ditulis.');
+}
+
+const IMAGE_CACHE_DIR = resolveImageCacheDir();
 
 interface CachedImageMeta {
     contentType: string;
