@@ -149,22 +149,20 @@ SELECT code, link FROM settings;
 Web Service → Build: `corepack enable && pnpm install && pnpm build` · Start: `pnpm start` · Health: `/` · Env: see §5 (`NODE_VERSION=20`). Free tier sleeps after ~15 min idle (~1–2 min cold start). Custom domain + auto SSL in dashboard.
 
 **B. Netlify/Vercel frontend + Render backend:**
-Netlify `netlify.toml`:
-```toml
-[build]
-  command = "corepack enable && pnpm install && pnpm build"
-  publish = "dist"
-[[redirects]]
-  from = "/api/*"
-  to = "https://<render-app>.onrender.com/api/:splat"
-  status = 200
-  force = true
-```
-Vercel `vercel.json`:
+`netlify.toml` is **committed in the repo root** — it sets build (`corepack enable && pnpm install && pnpm build`), publish `dist`, SPA fallback `/* → /index.html 200`, and cache headers (`/assets/*` 1y, `/modules/*` + `/logo/*` 30d), plus `NODE_VERSION=20`. The `/api/* → <render-app>/api/:splat` proxy redirect is added **via the Netlify UI** (Site configuration → Redirects, status 200 rewrite) because the backend URL is deployment-specific.
+
+⚠️ Netlify gotcha: a site that previously deployed the Next.js version has the `@netlify/plugin-nextjs` plugin and `.next` publish dir in UI settings — remove the plugin (Site configuration → Plugins) and let `netlify.toml` override the rest, or builds fail with ".next does not exist".
+
+Vercel `vercel.json` (if using Vercel for the frontend):
 ```json
-{ "rewrites": [{ "source": "/api/:path*", "destination": "https://<render-app>.onrender.com/api/:path*" }] }
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://<render-app>.onrender.com/api/:path*" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
 ```
-Same-origin proxy → session cookies work. Build-time env vars required on the frontend host too (prebuild seed). Host notes: Netlify/Vercel have **no persistent disk** — the gallery image cache in `server/.cache/` only exists on the Render backend (which is where the proxy points), so this is fine.
+Same-origin proxy → session cookies work. Build-time env vars required on the frontend host too (prebuild seed: `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_*`). Host notes: Netlify/Vercel have **no persistent disk** — the gallery image cache in `server/.cache/` only exists on the Render backend (which is where the proxy points), so this is fine.
 
 ## 9. Gallery Subsystem (Google Drive + Apps Script)
 

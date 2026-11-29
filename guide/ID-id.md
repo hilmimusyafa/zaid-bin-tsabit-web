@@ -192,33 +192,30 @@ Contoh: `zaidbintsabit.sch.id` atau `www.zaidbintsabit.or.id`.
 - [ ] Pastikan backend Render sudah jalan (Langkah 4) dan catat alamatnya, mis. `https://zaid-bin-tsabit.onrender.com`
 
 ### Opsi Netlify
-- [ ] Di **lokal repo**, buat file bernama `netlify.toml` (di folder paling atas) dengan isi:
-
-```toml
-[build]
-  command = "corepack enable && pnpm install && pnpm build"
-  publish = "dist"
-
-[[redirects]]
-  from = "/api/*"
-  to = "https://NAMA-BACKEND-KAMU.onrender.com/api/:splat"
-  status = 200
-  force = true
-```
-
-> Ganti `NAMA-BACKEND-KAMU` dengan alamat Render kamu. File ini **ikut di-commit ke GitHub**.
-
-- [ ] Push ke GitHub → login https://app.netlify.com → **Add new site** → **Import an existing project** → pilih repo
-- [ ] Netlify membaca `netlify.toml` otomatis → **Deploy**
-- [ ] **Environment variables** (Site settings → Environment variables): isi `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_VERSION=20`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (nilai sama dengan Langkah 4 — dibutuhkan saat build)
+- [ ] File **`netlify.toml` sudah ada di repo** (mengatur build, folder `dist`, redirect tampilan, dan cache) — tidak perlu dibuat manual. Netlify akan membacanya otomatis.
+- [ ] ⚠️ **Jika situs Netlify ini dulunya versi Next.js**: hapus plugin lama lewat **Site configuration → Build & deploy → Plugins** → hapus **@netlify/plugin-nextjs** (plugin ini penyebab error build ".next does not exist").
+- [ ] Push repo ke GitHub → login https://app.netlify.com → **Add new site** → **Import an existing project** → pilih repo → **Deploy** (konfigurasi dibaca otomatis dari `netlify.toml`)
+- [ ] **Environment variables** (Site configuration → Environment variables): isi `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_VERSION=20` sudah diatur di `netlify.toml`; semua dibutuhkan saat build)
 - [ ] **Clear cache and deploy site** (menu Deploy) agar env terpakai
+- [ ] **Sambungkan API** (Site configuration → Redirects → Add redirect):
+
+| Kolom | Isi |
+|---|---|
+| From | `/api/*` |
+| To | `https://NAMA-BACKEND.onrender.com/api/:splat` |
+| Status code | `200` (Rewrite) |
+
+> Ganti `NAMA-BACKEND` dengan alamat Render kamu (Langkah 4). Tanpa redirect ini, login/berita/galeri tidak berfungsi.
 
 ### Opsi Vercel
 - [ ] Buat file `vercel.json` di folder paling atas repo:
 
 ```json
 {
-  "rewrites": [{ "source": "/api/:path*", "destination": "https://NAMA-BACKEND-KAMU.onrender.com/api/:path*" }]
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://NAMA-BACKEND-KAMU.onrender.com/api/:path*" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }
 ```
 

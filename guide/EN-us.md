@@ -192,33 +192,30 @@ Example: `zaidbintsabit.sch.id` or `www.zaidbintsabit.or.id`.
 - [ ] Make sure the Render backend is running (Step 4) and note its address, e.g. `https://zaid-bin-tsabit.onrender.com`
 
 ### Option Netlify
-- [ ] In the **local repo**, create a file named `netlify.toml` (at the top level) with:
+- [ ] The **`netlify.toml` file is already in the repo** (it configures the build, the `dist` folder, view redirects, and caching) — nothing to create manually. Netlify reads it automatically.
+- [ ] ⚠️ **If this Netlify site was previously the Next.js version**: remove the old plugin via **Site configuration → Build & deploy → Plugins** → remove **@netlify/plugin-nextjs** (this plugin is what causes the ".next does not exist" build error).
+- [ ] Push the repo to GitHub → log in to https://app.netlify.com → **Add new site** → **Import an existing project** → pick the repo → **Deploy** (configuration is read automatically from `netlify.toml`)
+- [ ] **Environment variables** (Site configuration → Environment variables): set `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (`NODE_VERSION=20` is already set in `netlify.toml`; all are required at build time)
+- [ ] **Clear cache and deploy site** (Deploy menu) so the variables take effect
+- [ ] **Connect the API** (Site configuration → Redirects → Add redirect):
 
-```toml
-[build]
-  command = "corepack enable && pnpm install && pnpm build"
-  publish = "dist"
+| Field | Value |
+|---|---|
+| From | `/api/*` |
+| To | `https://YOUR-BACKEND.onrender.com/api/:splat` |
+| Status code | `200` (Rewrite) |
 
-[[redirects]]
-  from = "/api/*"
-  to = "https://YOUR-BACKEND-NAME.onrender.com/api/:splat"
-  status = 200
-  force = true
-```
-
-> Replace `YOUR-BACKEND-NAME` with your Render address. This file is **committed to GitHub** with the rest.
-
-- [ ] Push to GitHub → log in to https://app.netlify.com → **Add new site** → **Import an existing project** → pick the repo
-- [ ] Netlify reads `netlify.toml` automatically → **Deploy**
-- [ ] **Environment variables** (Site settings → Environment variables): set `NEONDB_CONNECTION_STRING`, `JWT_SECRET`, `NODE_VERSION=20`, `NODE_ENV=production`, `SEEDING_USERNAME`, `SEEDING_PASSWORD` (same values as Step 4 — required during build)
-- [ ] **Clear cache and deploy site** (Deploy menu) so the new variables take effect
+> Replace `YOUR-BACKEND` with your Render address (Step 4). Without this redirect, login/news/gallery won't work.
 
 ### Option Vercel
 - [ ] Create a file `vercel.json` at the top level of the repo:
 
 ```json
 {
-  "rewrites": [{ "source": "/api/:path*", "destination": "https://YOUR-BACKEND-NAME.onrender.com/api/:path*" }]
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://YOUR-BACKEND-NAME.onrender.com/api/:path*" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }
 ```
 
