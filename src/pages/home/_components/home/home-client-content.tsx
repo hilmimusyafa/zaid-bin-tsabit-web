@@ -232,11 +232,11 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
             </div>
             <div className="w-full lg:w-[45%] xl:w-[50%] 2xl:w-[55%] flex mt-8 lg:mt-0">
               <img
-                src="/modules/primary/hero.webp"
+                src="/modules/raw/nocable.webp" 
                 alt="Hero Image"
                 fetchPriority="high"
                 decoding="async"
-                className="w-full h-full min-h-[400px] lg:min-h-full object-cover object-[80%_top] lg:object-[75%_top] xl:object-right-top rounded-tl-[100px] lg:rounded-t-none lg:rounded-tl-[150px] xl:rounded-tl-[250px] 2xl:rounded-tl-[400px]"
+                className="w-full h-full min-h-[400px] lg:min-h-full object-cover object-[80%_top] lg:object-[75%_top] xl:object-right-top rounded-tl-[100px] lg:rounded-t-none lg:rounded-tl-[150px] xl:rounded-tl-[250px] 2xl:rounded-tl-[400px]" 
               />
           </div>
         </div>
