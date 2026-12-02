@@ -82,13 +82,6 @@ const curriculumElements = [
     },
 ];
 
-const themes: [string, string][] = [
-    ["Term 1", "About Me / Segalanya tentang Aku dan Lingkunganku"],
-    ["Term 2", "Bandung Kotaku Penuh Cinta dan Budaya"],
-    ["Term 3", "Alam Semesta Tanda Kebesaran Allah SWT"],
-    ["Term 4", "Binatang Sahabat Ciptaan Allah"],
-];
-
 const facilitiesList = [
     "Sentra Agama (Penguatan nilai Islam, doa, hafalan, & ibadah).",
     "Sentra Persiapan (Literasi, numerasi, & pengenalan IT).",
@@ -236,14 +229,7 @@ export default function TKPage() {
                     ))}
                 </div>
 
-                <h3 className="mt-12 text-2xl font-bold text-[var(--background)]">
-                    Tema Besar Pembelajaran
-                </h3>
-                <DetailTable items={themes} gridColsClass="sm:grid-cols-[100px_1fr]" />
-            </PageSection>
-
-            <PageSection className="" spacing="editorial">
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="mt-5 grid gap-6 lg:grid-cols-2">
                     <article className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm md:p-10">
                         <h3 className="text-xl font-bold text-[var(--foreground)] md:text-2xl">
                             Fasilitas TK
