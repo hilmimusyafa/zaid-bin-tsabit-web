@@ -90,7 +90,14 @@ export function Footer({ linkBrosur, linkPendaftaran }: FooterProps) {
                         <div className="flex flex-col gap-3">
                             <h3 className="font-bold text-base mb-1">Beranda</h3>
                             <Link href="#" className="text-gray-200 hover:text-white transition-colors">Kontak</Link>
-                            <a href={linkPendaftaran || '#'} target="_blank" rel="noopener noreferrer" className="text-gray-200 hover:text-white transition-colors">Pendaftaran</a>
+                            <a
+                                href={resolveLink('Pendaftaran', linkPendaftaran)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-gray-200 hover:text-white transition-colors"
+                            >
+                                Pendaftaran
+                            </a>
                         </div>
                         
                         <div className="flex flex-col gap-3">
