@@ -24,10 +24,6 @@ app.post('/links', async (c) => {
     const linkBrosur = typeof body.LINK_BROSUR === 'string' ? body.LINK_BROSUR : '';
     const linkPendaftaran = typeof body.LINK_PENDAFTARAN === 'string' ? body.LINK_PENDAFTARAN : '';
 
-    if (!linkBrosur || !linkPendaftaran) {
-        return c.json({ error: 'Link Brosur dan Link Pendaftaran harus diisi.' }, 400);
-    }
-
     try {
         const upsertSetting = async (code: string, link: string) => {
             await sql`

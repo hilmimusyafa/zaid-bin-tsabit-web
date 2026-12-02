@@ -37,11 +37,6 @@ export default function LinkPage() {
         setError("");
         setSuccess("");
 
-        if (!linkBrosur || !linkPendaftaran) {
-        setError("Link Brosur dan Link Pendaftaran harus diisi.");
-        return;
-        }
-
         setIsLoading(true);
 
         try {
@@ -115,7 +110,6 @@ export default function LinkPage() {
                     onChange={(e) => setLinkBrosur(e.target.value)}
                     className="form-control mt-2"
                     placeholder="Masukkan URL Brosur (contoh: https://drive.google.com/...)"
-                    required
                 />
                 </div>
 
@@ -138,7 +132,6 @@ export default function LinkPage() {
                     onChange={(e) => setLinkPendaftaran(e.target.value)}
                     className="form-control mt-2"
                     placeholder="Masukkan URL Pendaftaran (contoh: https://forms.google.com/...)"
-                    required
                 />
                 </div>
 
