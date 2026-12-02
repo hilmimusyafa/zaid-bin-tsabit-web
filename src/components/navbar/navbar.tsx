@@ -18,6 +18,13 @@ interface NavItem {
   subItems?: SubNavItem[];
 }
 
+// Jika link belum diisi (kosong atau '#'), arahkan ke halaman "Coming Soon"
+// agar pengunjung tidak kearah '#' yang tidak ada.
+function resolveLink(itemName: string, link?: string): string {
+    if (!link || link === '#') return `/coming-soon/${itemName}`;
+    return link;
+}
+
 export function Navbar({ linkPendaftaran = '#' }: NavbarProps) {
   const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -265,7 +272,7 @@ export function Navbar({ linkPendaftaran = '#' }: NavbarProps) {
           <div className="flex items-center shrink-0">
             <div className="hidden lg:block">
               <ButtonLink
-                href={linkPendaftaran}
+                href={resolveLink('Pendaftaran', linkPendaftaran)}
                 target="_blank"
                 rel="noopener noreferrer"
                 size="sm"
@@ -367,7 +374,7 @@ export function Navbar({ linkPendaftaran = '#' }: NavbarProps) {
 
             <div className="pt-4">
               <ButtonLink
-                href={linkPendaftaran}
+                href={resolveLink('Pendaftaran', linkPendaftaran)}
                 target="_blank"
                 rel="noopener noreferrer"
                 fullWidth

@@ -248,7 +248,7 @@ export default function HomeClientContent({ beritaSection }: HomeClientContentPr
             <img 
               loading="lazy"
               decoding="async"
-              src="/modules/raw/zaid.webp" 
+              src="/modules/raw/nocable.webp" 
               alt="Zaid bin Tsabit School" 
               className="w-full h-full object-cover" 
             />

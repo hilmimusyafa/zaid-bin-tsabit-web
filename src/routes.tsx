@@ -39,6 +39,7 @@ export const pageRoutes = [
     page("/kabar/berita/:slug", () => import("./pages/kabar/berita/detail/page")),
     page("/kabar/galeri", () => import("./pages/kabar/galeri/page")),
     page("/auth/login", () => import("./pages/auth/login/page")),
+    page("/coming-soon/:itemName", () => import("./pages/ComingSoonPage")),
 ];
 
 export const adminPageRoutes = [

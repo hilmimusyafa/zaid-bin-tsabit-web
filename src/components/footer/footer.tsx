@@ -6,6 +6,13 @@ interface FooterProps {
     linkPendaftaran: string;
 }
 
+// Jika link belum diisi (kosong atau '#'), arahkan ke halaman "Coming Soon"
+// agar pengunjung tidak kearah '#' yang tidak ada.
+function resolveLink(itemName: string, link?: string): string {
+    if (!link || link === '#') return `/coming-soon/${itemName}`;
+    return link;
+}
+
 // Sebelumnya async server component yang memanggil getLinkSettings();
 // kini menerima link dari App (yang memuatnya via /api/settings/links).
 export function Footer({ linkBrosur, linkPendaftaran }: FooterProps) {
@@ -17,7 +24,7 @@ export function Footer({ linkBrosur, linkPendaftaran }: FooterProps) {
                 <div className="site-container flex flex-col items-center justify-center gap-4 py-8 text-center md:flex-row md:gap-6">
                     <h2 className="text-xl md:text-2xl font-semibold text-[var(--foreground)]">Siap Melangkah ke Depan?</h2>
                     <ButtonLink
-                        href={linkPendaftaran || '#'}
+                        href={resolveLink('Pendaftaran', linkPendaftaran)}
                         target="_blank"
                         rel="noopener noreferrer"
                         variant="outline"
@@ -66,7 +73,7 @@ export function Footer({ linkBrosur, linkPendaftaran }: FooterProps) {
                                 </Link>
                             </div>
                             <ButtonLink
-                                href={linkBrosur || '#'} 
+                                href={resolveLink('Brosur', linkBrosur)}
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 fullWidth

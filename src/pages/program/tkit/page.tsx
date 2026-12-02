@@ -37,7 +37,7 @@ const featuredPrograms = [
         title: "Outing Class",
         description:
             "Anak belajar langsung melalui pengalaman di luar kelas, seperti mengenal Kota Bandung, budaya, alam, dan lingkungan.",
-        image: "/modules/raw/swim.webp",
+        image: "/modules/raw/boat.webp",
     },
     {
         title: "Pekan Sains",
